@@ -1,0 +1,314 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hungry Me - Available Items In {{ shop.name }}</title>
+
+    <link rel="icon" href="{% static 'Images/title_bar_icon.png' %}" type="image/x-icon">
+
+    <link rel="stylesheet" href="{% static 'Hungry_Me_Style.css' %}">
+    <script src="{% static 'script.js' %}"></script>
+
+    <link href='https://fonts.googleapis.com/css?family=Poppins' rel='stylesheet'>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css"
+        integrity="sha512-Kc323vGBEqzTmouAECnVceyQqyqdsSiqLQISBL29aUW4U/M7pSPA/gEUZQqv1cwx4OnYxTxve5UMg5GT6L4JJg=="
+        crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+    <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.all.min.js"></script>
+
+    <style>
+        .items-city-info {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-top: 75px;
+            background-color: #e7e7e7;
+        }
+
+        .info-content {
+            display: flex;
+            align-items: center;
+            flex-wrap: nowrap;
+            width: 100%;
+            height: 405px;
+            gap: 200px;
+            justify-content: space-evenly;
+        }
+
+        .info-text h1 {
+            text-align: center;
+            font-size: 4.5em;
+            color: #464646;
+        }
+
+        .info-image img {
+            max-width: 100%;
+            height: auto;
+        }
+
+
+
+        .items-container {
+            text-align: center;
+            margin: 50px auto;
+            width: 90%;
+        }
+
+        .items-container h1 {
+            text-align: left;
+            font-size: 28px;
+            margin: 30px 50px;
+            color: #333;
+        }
+
+        .items-list {
+            display: flex;
+            gap: 10px;
+            padding: 0 15px;
+            flex-wrap: wrap;
+            justify-content: space-evenly;
+        }
+
+
+        .items {
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            padding: 16px;
+            margin: 12px;
+            width: 300px;
+            display: inline-block;
+            vertical-align: top;
+            text-align: center;
+            transition: transform 0.2s;
+        }
+
+        .items:hover {
+            background-color: #fff1ff;
+            transform: scale(1.02);
+        }
+
+        .items img {
+            width: 250px;
+            height: 150px;
+            object-fit: cover;
+            border-radius: 8px;
+        }
+
+        .items h4 {
+            margin-top: 10px;
+            font-size: 20px;
+            color: #333;
+        }
+
+        .items .info {
+            font-size: 1rem;
+            color: #666;
+            margin-top: 10px;
+            line-height: 1.5;
+            max-height: 3.5em;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: -webkit-box;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 2;
+            line-clamp: 2;
+        }
+
+        .items .price {
+            font-size: 18px;
+            color: #28a745;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .cart-controls {
+            margin-top: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .cart-controls label {
+            font-weight: 500;
+        }
+
+        .qty-input {
+            width: 60px;
+            padding: 10px 6px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+            text-align: center;
+        }
+
+        .add-to-cart {
+            background-color: #ff7043;
+            color: #fff;
+            border: none;
+            padding: 10px 12px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background-color 0.2s;
+        }
+
+        .add-to-cart:hover {
+            background-color: #e65c2e;
+        }
+
+        @media (max-width: 1024px) {
+            .items-city-info {
+                margin-top: 75px;
+            }
+
+            .info-content {
+                flex-wrap: nowrap;
+                gap: 0;
+            }
+
+            .info-text h1 {
+                font-size: 3.0em;
+            }
+
+            .items-container {
+                text-align: center;
+                margin: 50px auto;
+                width: 100%;
+            }
+
+            .items-container h1 {
+                text-align: left;
+                font-size: 30px;
+                margin: 30px 50px;
+                color: #333;
+            }
+
+            .items-list {
+                gap: 10px;
+            }
+
+            .items {
+                margin: 0;
+            }
+
+        }
+
+        @media (max-width: 768px) {
+            .info-content {
+                flex-wrap: wrap;
+                gap: 0;
+            }
+
+            .info-text h1 {
+                font-size: 2.8em;
+                margin-top: 15px;
+            }
+
+            .items-container {
+                width: 100%;
+            }
+
+            .items-container h1 {
+                font-size: 30px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .info-text h1 {
+                font-size: 2.1em;
+            }
+
+            .items-container {
+                width: 95%;
+            }
+
+            .items-container h1 {
+                font-size: 25px;
+            }
+        }
+    </style>
+
+</head>
+
+<body>
+
+    {% include 'includes/header.html' %}
+
+    <div id="popup-message" class="popup-message hidden"></div>
+
+    <script>
+        const isAuthenticated = "{{ request.user.is_authenticated|yesno:'true,false' }}" === "true";
+    </script>
+
+    <div class="items-city-info">
+        <div class="info-content">
+            <div class="info-text">
+                <h1 id="cityTitle">Available Items in {{ shop.name }}</h1>
+            </div>
+            <div class="info-image">
+                <img src="{% static 'Images/wmremove-transformed-removebg-preview.png' %}" alt="Food">
+            </div>
+        </div>
+    </div>
+
+    <div class="items-container">
+        <h1>All Item's in This Shop</h1>
+        <div class="items-list" id="items-list"></div>
+    </div>
+
+    <script>
+
+        const params = new URLSearchParams(window.location.search);
+        const shopId = params.get("shop");
+
+        fetch(`/api/items-by-shop/?shop=${shopId}`)
+            .then(res => {
+                if (!res.ok) throw new Error(`HTTP error! Status: ${res.status}`);
+                return res.json();
+            })
+            .then(data => {
+                const itemsList = document.getElementById("items-list");
+                itemsList.innerHTML = "";
+
+                if (data.length === 0) {
+                    itemsList.innerHTML = "<p>Currently no items available in this shop.</p>";
+                } else {
+                    data.forEach(item => {
+                        const div = document.createElement("div");
+                        div.className = "items";
+                        div.innerHTML = `
+                            <img src="${item.image}" alt="${item.name}">
+                            <h4>${item.name}</h4>
+                            <p class="info">${item.description}</p>
+                            <p class="price"><strong>Price:</strong> ৳${item.price}</p>
+                            <div class="cart-controls">
+                                <label for="qty-${item.id}">Qty:</label>
+                                <input type="number" id="qty-${item.id}" name="quantity" min="1" value="1" class="qty-input">
+                                <button class="add-to-cart" onclick="addToCart(${item.id}, ${item.price}, '${item.image}', document.getElementById('qty-${item.id}').value)">
+                                    <i class="fa fa-cart-plus"></i> Add to Cart
+                                </button>
+                            </div>
+                        `;
+                        itemsList.appendChild(div);
+                    });
+                }
+            })
+            .catch(err => {
+                console.error("Error fetching items:", err);
+                const itemsList = document.getElementById("items-list");
+                itemsList.innerHTML = "<p>Something went wrong while fetching items.</p>";
+            });
+
+    </script>
+
+    {% include 'includes/footer.html' %}
+
+</body>
+
+</html>

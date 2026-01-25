@@ -1,0 +1,669 @@
+{% load static %}
+{% load custom_filters %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hungry Me - My Cart</title>
+
+    <link rel="stylesheet" href="{% static 'Hungry_Me_Style.css' %}">
+    <script src="{% static 'script.js' %}"></script>
+
+    <link rel="icon" href="{% static 'Images/title_bar_icon.png' %}" type="image/x-icon">
+
+    <link href='https://fonts.googleapis.com/css?family=Poppins' rel='stylesheet'>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css"
+        integrity="sha512-Kc323vGBEqzTmouAECnVceyQqyqdsSiqLQISBL29aUW4U/M7pSPA/gEUZQqv1cwx4OnYxTxve5UMg5GT6L4JJg=="
+        crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+
+    <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+
+    <style>
+        .header {
+            background-color: #F7DBF0;
+            color: #ff2a58;
+            padding: 10px;
+            margin-top: 75px;
+            text-align: center;
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 36px;
+        }
+
+        .background-container {
+            position: relative;
+            width: 100%;
+            height: 100vh;
+            margin-bottom: 100px;
+            background-image: url("{% static 'Images\shopping_cart_bg_image.jpg' %}");
+            background-repeat: no-repeat;
+            background-size: cover;
+            background-position: center;
+        }
+
+        .background-container .overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.4);
+            z-index: 1;
+        }
+
+        .cart-container {
+            position: absolute;
+            top: 100px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 2;
+            width: 900px;
+            background: rgba(255, 255, 255, 0.7);
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        .cart-container h2 {
+            font-size: 28px;
+            color: #333;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .cart-items {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .cart-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #f9f9f9;
+            padding: 15px;
+            margin: 10px 0;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .cart-item .item-select {
+            margin-right: 10px;
+        }
+
+        .cart-item img {
+            width: 50px;
+            height: 50px;
+            border-radius: 5px;
+            object-fit: cover;
+        }
+
+        .cart-item .item-info {
+            flex: 1;
+            margin-left: 10px;
+        }
+
+        .cart-item .item-info h3 {
+            margin: 0;
+            font-size: 18px;
+            color: #333;
+        }
+
+        .cart-item .item-info p {
+            margin: 5px 0 0;
+            color: #777;
+            font-size: 14px;
+        }
+
+        .cart-item .remove-btn {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .cart-item .remove-btn:hover {
+            background: #c82333;
+        }
+
+        .empty-cart {
+            text-align: center;
+            color: #777;
+            font-size: 18px;
+            margin: 20px 0;
+        }
+
+        .cart-footer {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .cart-footer .clearCart {
+            background-color: #e6355b;
+            width: 85%;
+        }
+
+        .cart-footer button {
+            background: #007bff;
+            color: white;
+            border: none;
+            width: 41%;
+            padding: 10px 20px;
+            font-size: 18px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 10px;
+        }
+
+        .cart-footer .clearCart:hover {
+            background-color: #a70024;
+            width: 85%;
+        }
+
+        .cart-footer button:hover {
+            background: #0056b3;
+        }
+
+        .qty-control {
+            display: flex;
+            align-items: center;
+            margin: 10px 0;
+        }
+
+        .qty-control label {
+            margin-right: 10px;
+            font-weight: 500;
+        }
+
+        .qty-control input[type="number"] {
+            width: 60px;
+            padding: 5px;
+        }
+
+        .ok-btn {
+            width: 100px;
+            padding: 8px 12px;
+            border-radius: 10px;
+            margin-left: 20px;
+            border: none;
+            color: white;
+            cursor: pointer;
+            background-color: #f38116;
+        }
+
+        .ok-btn:hover {
+            background-color: #9e4e04;
+        }
+
+        @media (max-width: 480px) {
+            .header {
+                padding: 15px;
+            }
+
+            .header h1 {
+                font-size: 20px;
+            }
+
+            .cart-container {
+                width: 85%;
+            }
+
+            .cart-container h2 {
+                font-size: 25px;
+            }
+
+            .cart-footer button {
+                padding: 10px 5px;
+                margin: 10px 5px;
+            }
+
+            .cart-item {
+                padding: 5px;
+                margin: 10px 0;
+            }
+
+            .qty-control input[type="number"] {
+                width: 40px;
+            }
+
+            .cart-item .remove-btn {
+                padding: 8px 8px;
+            }
+
+            .ok-btn {
+                padding: 8px 10px;
+                margin-left: 5px;
+            }
+        }
+    </style>
+
+</head>
+
+<body>
+
+    {% include 'includes/header.html' %}
+
+    <div id="popup-message" class="popup-message hidden"></div>
+
+    <div class="background-container">
+
+        <div class="overlay"></div>
+
+        <div class="cart-container">
+            <h2>Items in My Cart</h2>
+            <ul class="cart-items" id="cartItems"></ul>
+            <div class="cart-footer">
+                <button class="clearCart" onclick="clearCart()">Clear Cart</button>
+                <button onclick="goShopping()">Shopping</button>
+                <button onclick="proceedToPayment()">Payment</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+
+        const cartItemsContainer = document.getElementById("cartItems");
+
+        renderCart();
+        function renderCart() {
+            cartItemsContainer.innerHTML = "";
+
+            fetch("/api/get-cart/")
+                .then(res => res.json())
+                .then(data => {
+                    if (data.length > 0) {
+                        let total = 0;
+
+                        data.forEach((item, index) => {
+                            if (item.is_ordered) return;
+                            const li = document.createElement("li");
+                            li.className = "cart-item";
+
+                            const checkbox = document.createElement("input");
+                            checkbox.type = "checkbox";
+                            checkbox.checked = true;
+                            checkbox.className = "item-select";
+                            checkbox.dataset.foodId = item.food_item;
+
+                            const img = document.createElement("img");
+                            img.src = item.food_image || "/static/Images/default_food.jpg";
+                            img.alt = item.food_name;
+
+                            const infoDiv = document.createElement("div");
+                            infoDiv.className = "item-info";
+
+                            const itemName = document.createElement("h3");
+                            itemName.textContent = item.food_name;
+
+                            const itemShop = document.createElement("h6");
+                            itemShop.textContent = `${item.shop_name} (${item.shop_city})`;
+
+
+                            const qtyDiv = document.createElement("div");
+                            qtyDiv.className = "qty-control";
+
+                            const qtyLabel = document.createElement("label");
+                            qtyLabel.setAttribute("for", `qty-${index}`);
+                            qtyLabel.textContent = "Quantity:";
+
+                            const qtyInput = document.createElement("input");
+                            qtyInput.type = "number";
+                            qtyInput.id = `qty-${index}`;
+                            qtyInput.min = 1;
+                            qtyInput.value = item.quantity;
+
+                            const okBtn = document.createElement("button");
+                            okBtn.textContent = "OK";
+                            okBtn.className = "ok-btn";
+                            okBtn.addEventListener("click", () => {
+                                const newQty = parseInt(qtyInput.value);
+                                if (newQty > 0) {
+                                    updateCartItem(item.food_item, newQty);
+                                } else {
+                                    Swal.fire({
+                                        icon: 'error',
+                                        title: 'Error!',
+                                        text: 'Quantity must be at least 1.',
+                                        showConfirmButton: true
+                                    });
+                                    qtyInput.value = item.quantity;
+                                }
+                            });
+
+                            qtyDiv.appendChild(qtyLabel);
+                            qtyDiv.appendChild(qtyInput);
+                            qtyDiv.appendChild(okBtn);
+
+
+                            const itemPrice = document.createElement("p");
+                            const subtotal = item.quantity * parseFloat(item.food_price);
+                            itemPrice.textContent = `Subtotal: ৳${subtotal.toFixed(2)}`;
+                            itemPrice.classList.add("item-subtotal");
+
+                            total += subtotal;
+
+                            const removeBtn = document.createElement("button");
+                            removeBtn.className = "remove-btn";
+                            removeBtn.textContent = "Remove";
+                            removeBtn.addEventListener("click", () => removeCartItem(item.food_item));
+
+                            infoDiv.appendChild(itemName);
+                            infoDiv.appendChild(itemShop);
+                            infoDiv.appendChild(qtyDiv);
+                            infoDiv.appendChild(itemPrice);
+
+                            li.appendChild(checkbox);
+                            li.appendChild(img);
+                            li.appendChild(infoDiv);
+                            li.appendChild(removeBtn);
+
+                            cartItemsContainer.appendChild(li);
+                        });
+
+                        const totalDiv = document.createElement("div");
+                        totalDiv.id = "cart-total";
+                        totalDiv.style.textAlign = "right";
+                        totalDiv.style.fontSize = "20px";
+                        totalDiv.style.fontWeight = "bold";
+                        totalDiv.style.marginTop = "20px";
+                        totalDiv.textContent = `Total: ৳${total.toFixed(2)}`;
+                        cartItemsContainer.appendChild(totalDiv);
+
+                    } else {
+                        const emptyMessage = document.createElement("p");
+                        emptyMessage.className = "empty-cart";
+                        emptyMessage.textContent = "Your cart is empty.";
+                        cartItemsContainer.appendChild(emptyMessage);
+                    }
+                })
+                .catch(err => {
+                    console.error("Error fetching cart items:", err);
+                    cartItemsContainer.innerHTML = "<p>Failed to load cart. Please try again later.</p>";
+                });
+        }
+
+        function updateCartItem(productId, newQuantity) {
+            fetch('/api/update-cart/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': getCookie('csrftoken')
+                },
+                body: JSON.stringify({
+                    product_id: productId,
+                    quantity: newQuantity
+                })
+            })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success) {
+                        renderCart();
+                    } else {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Oops!',
+                            text: 'Failed to update cart. Please try again.',
+                            showConfirmButton: true
+                        });
+                    }
+                })
+                .catch(err => {
+                    console.error("Error updating cart:", err);
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Oops!',
+                        text: 'Something went wrong. Please try again.',
+                        showConfirmButton: true
+                    });
+                });
+        }
+
+        function calculateSelectedTotal() {
+            let total = 0;
+            document.querySelectorAll('.item-select').forEach(cb => {
+                if (cb.checked) {
+                    const index = parseInt(cb.dataset.index);
+                    total += cart[index].price * cart[index].quantity;
+                }
+            });
+            return total;
+        }
+
+        function getSelectedItems() {
+            let selected = [];
+            document.querySelectorAll('.item-select').forEach(cb => {
+                if (cb.checked) {
+                    const index = parseInt(cb.dataset.index);
+                    selected.push(cart[index]);
+                }
+            });
+            return selected;
+        }
+
+        function removeCartItem(foodId) {
+            Swal.fire({
+                title: 'Are you sure?',
+                text: "This item will be removed from your cart!",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#ff6b6b',
+                cancelButtonColor: '#aaa',
+                confirmButtonText: 'Yes, remove this!',
+                cancelButtonText: 'No, keep this'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    fetch('/api/delete-cart-item/', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRFToken': getCookie('csrftoken')
+                        },
+                        body: JSON.stringify({ food_id: foodId })
+                    })
+                        .then(res => res.json())
+                        .then(data => {
+                            if (data.success) {
+                                renderCart();
+                            } else {
+                                Swal.fire({
+                                    icon: 'error',
+                                    title: 'Oops!',
+                                    text: 'Failed to remove item. Please try again.',
+                                    showConfirmButton: true
+                                });
+                            }
+                        })
+                        .catch(err => {
+                            console.error("Error removing item:", err);
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Oops!',
+                                text: 'Something went wrong. Please try again.',
+                                showConfirmButton: true
+                            });
+                        });
+
+                }
+            });
+        }
+
+        function clearCart() {
+            const cartItems = document.querySelectorAll('#cartItems li');
+            if (cartItems.length === 0) {
+                Swal.fire({
+                    icon: 'info',
+                    title: 'Your cart is empty',
+                    text: 'There is nothing to clear.',
+                    showConfirmButton: false,
+                    timer: 2000,
+                    timerProgressBar: true
+                });
+                return;
+            }
+            Swal.fire({
+                title: 'Are you sure?',
+                text: "This will remove all items from your cart!",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#ff6b6b',
+                cancelButtonColor: '#aaa',
+                confirmButtonText: 'Yes, clear cart!',
+                cancelButtonText: 'No, keep items'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    fetch('/api/clear-cart/', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRFToken': getCookie('csrftoken'),
+                        }
+                    })
+                        .then(res => res.json())
+                        .then(data => {
+                            if (data.success) {
+                                renderCart();
+                                Swal.fire({
+                                    icon: 'success',
+                                    title: 'Cart Cleared!',
+                                    text: data.message || "Your cart has been emptied.",
+                                    showConfirmButton: false,
+                                    timer: 2000,
+                                    timerProgressBar: true
+                                });
+                            } else {
+                                Swal.fire({
+                                    icon: 'error',
+                                    title: 'Oops!',
+                                    text: data.message || data.error || "Failed to clear cart."
+                                });
+                            }
+                        })
+                        .catch(err => {
+                            console.error(err);
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Oops!',
+                                text: "Something went wrong. Please try again."
+                            });
+                        });
+                }
+            });
+        }
+
+        function goShopping() {
+            window.location.href = "{% url 'all-items-list' %}";
+        }
+
+        function proceedToPayment() {
+            const selectedItems = [];
+
+            document.querySelectorAll(".item-select").forEach((checkbox, index) => {
+                if (checkbox.checked) {
+                    const foodId = checkbox.dataset.foodId;
+                    selectedItems.push(foodId);
+                }
+            });
+
+            if (selectedItems.length === 0) {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Oops!',
+                    text: 'Please select at least one item to proceed.',
+                    showConfirmButton: true,
+                    confirmButtonText: 'OK',
+                    timer: 3000,
+                    timerProgressBar: true
+                });
+                return;
+            }
+
+            fetch('/api/save-selected-items/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': getCookie('csrftoken'),
+                },
+                body: JSON.stringify({ selected: selectedItems }),
+            })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success) {
+                        fetch("/api/item_shop_check/", {
+                            method: "GET",
+                            headers: {
+                                "Content-Type": "application/json",
+                                "X-CSRFToken": getCookie("csrftoken")
+                            }
+                        })
+                            .then(res => res.json())
+                            .then(data => {
+                                if (data.success) {
+                                    window.location.href = "/payment/";
+                                } else {
+                                    Swal.fire({
+                                        icon: "error",
+                                        title: "City Mismatch",
+                                        text: data.message
+                                    });
+                                }
+                            })
+                            .catch(err => {
+                                Swal.fire({
+                                    icon: "error",
+                                    title: "Error",
+                                    text: "Failed to check cart items."
+                                });
+                            });
+                    } else {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Error!',
+                            text: 'Could not proceed to payment.',
+                            showConfirmButton: true
+                        });
+                    }
+                })
+                .catch(err => {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Oops!',
+                        text: 'Something went wrong. Please try again.',
+                        showConfirmButton: true
+                    });
+                });
+        }
+
+        function showPopup(message, type = "info") {
+            const popup = document.createElement("div");
+            popup.className = `popup-message ${type}`;
+            popup.innerText = message;
+
+            document.body.appendChild(popup);
+
+            setTimeout(() => popup.classList.add("show"), 10);
+
+            setTimeout(() => {
+                popup.classList.remove("show");
+                setTimeout(() => popup.remove(), 300);
+            }, 3000);
+        }
+
+    </script>
+
+    {% include 'includes/footer.html' %}
+
+</body>
+
+</html>

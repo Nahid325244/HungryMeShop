@@ -1,0 +1,335 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hungry Me - All Available Items</title>
+
+    <link rel="icon" href="{% static 'Images/title_bar_icon.png' %}" type="image/x-icon">
+
+    <link rel="stylesheet" href="{% static 'Hungry_Me_Style.css' %}">
+    <script src="{% static 'script.js' %}"></script>
+
+    <link href='https://fonts.googleapis.com/css?family=Poppins' rel='stylesheet'>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css"
+        integrity="sha512-Kc323vGBEqzTmouAECnVceyQqyqdsSiqLQISBL29aUW4U/M7pSPA/gEUZQqv1cwx4OnYxTxve5UMg5GT6L4JJg=="
+        crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+    <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.all.min.js"></script>
+
+    <style>
+        .food-items-page {
+            width: 85%;
+            margin: auto;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .page-title {
+            font-size: 3rem;
+            margin-top: 75px;
+            color: #ff4d4d;
+            font-weight: bold;
+        }
+
+        .search-bar {
+            margin-bottom: 20px;
+        }
+
+        .search-bar input {
+            width: 60%;
+            padding: 10px;
+            font-size: 1rem;
+            border: 2px solid #ddd;
+            border-radius: 25px;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        .search-bar input:focus {
+            border-color: #ff4d4d;
+            box-shadow: 0 0 5px rgba(255, 77, 77, 0.4);
+        }
+
+
+
+        .food-container {
+            text-align: center;
+            margin: 50px auto;
+            width: 90%;
+        }
+
+        .food-container h1 {
+            text-align: left;
+            font-size: 28px;
+            margin: 30px 50px;
+            color: #333;
+        }
+
+        .food-list {
+            display: flex;
+            gap: 10px;
+            padding: 0 15px;
+            flex-wrap: wrap;
+            justify-content: space-evenly;
+        }
+
+
+        .food-item {
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            padding: 16px;
+            margin: 12px;
+            width: 300px;
+            display: inline-block;
+            vertical-align: top;
+            text-align: center;
+            transition: transform 0.2s;
+        }
+
+        .food-item:hover {
+            background-color: #fff1ff;
+            transform: scale(1.02);
+        }
+
+        .food-item img {
+            width: 250px;
+            height: 150px;
+            object-fit: cover;
+            border-radius: 8px;
+        }
+
+        .food-item h4 {
+            margin-top: 10px;
+            font-size: 20px;
+            color: #333;
+        }
+
+        .food-item .info {
+            font-size: 1rem;
+            color: #666;
+            margin-top: 10px;
+            line-height: 1.5;
+            max-height: 3.5em;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: -webkit-box;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 2;
+            line-clamp: 2;
+        }
+
+        .food-item .location {
+            font-size: 1.1rem;
+            color: #007bff;
+            font-style: italic;
+            margin-top: 10px;
+            line-height: 1.5;
+            max-height: 3.5em;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: -webkit-box;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 2;
+            line-clamp: 2;
+        }
+
+        .food-item .price {
+            font-size: 18px;
+            color: #28a745;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .cart-controls {
+            margin-top: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .cart-controls label {
+            font-weight: 500;
+        }
+
+        .qty-input {
+            width: 60px;
+            padding: 10px 6px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+            text-align: center;
+        }
+
+        .add-to-cart {
+            background-color: #ff7043;
+            color: #fff;
+            border: none;
+            padding: 10px 12px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background-color 0.2s;
+        }
+
+        .add-to-cart:hover {
+            background-color: #e65c2e;
+        }
+
+        @media (max-width: 1024px) {
+            .food-city-info {
+                margin-top: 75px;
+            }
+
+            .info-content {
+                flex-wrap: nowrap;
+                gap: 0;
+            }
+
+            .info-text h1 {
+                font-size: 3.0em;
+            }
+
+            .food-container {
+                text-align: center;
+                margin: 50px auto;
+                width: 100%;
+            }
+
+            .food-container h1 {
+                text-align: left;
+                font-size: 30px;
+                margin: 30px 50px;
+                color: #333;
+            }
+
+            .food-list {
+                gap: 10px;
+            }
+
+            .food-item {
+                margin: 0;
+            }
+
+        }
+
+        @media (max-width: 768px) {
+            .info-content {
+                flex-wrap: wrap;
+                gap: 0;
+            }
+
+            .info-text h1 {
+                font-size: 2.8em;
+                margin-top: 15px;
+            }
+
+            .food-container {
+                width: 100%;
+            }
+
+            .food-container h1 {
+                font-size: 30px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .info-text h1 {
+                font-size: 2.1em;
+            }
+
+            .food-container {
+                width: 95%;
+            }
+
+            .food-container h1 {
+                font-size: 25px;
+            }
+        }
+    </style>
+
+</head>
+
+<body>
+
+    {% include 'includes/header.html' %}
+
+    <div id="popup-message" class="popup-message hidden"></div>
+
+    <div class="food-items-page">
+        <h1 class="page-title">All Items You Are Searching For</h1>
+
+        <div class="search-bar">
+            <input type="text" id="searchInput" placeholder="Search for delicious food... 🍕🍔🥗"
+                onkeyup="filterFoodItems()">
+        </div>
+
+        <div class="food-container">
+            <div class="food-list" id="food-list"></div>
+        </div>
+    </div>
+
+    <script>
+
+        function loadAllItems() {
+            fetch('/api/all-items/')
+                .then(res => res.json())
+                .then(data => {
+                    const foodList = document.getElementById("food-list");
+                    foodList.innerHTML = "";
+
+                    if (data.length === 0) {
+                        foodList.innerHTML = "<p class='empty-msg'>No food items found 🍴</p>";
+                        return;
+                    } else {
+                        data.forEach(item => {
+                            const div = document.createElement("div");
+                            div.className = "food-item";
+                            div.innerHTML = `
+                            <img src="${item.image}" alt="${item.name}">
+                            <h3>${item.name}</h3>
+                            <p class="info">${item.description}</p>
+                            <p class="location"><span>Available in:</span> ${item.cities.join(", ")}</p>
+                            <p class="price"><strong>Price:</strong> ৳${item.price}</p>
+                            <div class="cart-controls">
+                                <label for="qty-${item.id}">Qty:</label>
+                                <input type="number" id="qty-${item.id}" name="quantity" min="1" value="1" class="qty-input">
+                                <button class="add-to-cart" onclick="addToCart(${item.id}, ${item.price}, '${item.image}', document.getElementById('qty-${item.id}').value)">
+                                    <i class="fa fa-cart-plus"></i> Add to Cart
+                                </button>
+                            </div>
+                        `;
+                            foodList.appendChild(div);
+                        });
+                    }
+                })
+                .catch(err => {
+                    console.error("Error fetching food items:", err);
+                    const foodList = document.getElementById("food-list");
+                    foodList.innerHTML = "<p>Something went wrong while fetching food items.</p>";
+                });
+        }
+
+        function filterFoodItems() {
+            const query = document.getElementById("searchInput").value.toLowerCase();
+            const items = document.querySelectorAll(".food-item");
+
+            items.forEach(item => {
+                const name = item.querySelector("h3").innerText.toLowerCase();
+                item.style.display = name.includes(query) ? "block" : "none";
+            });
+        }
+
+        document.addEventListener("DOMContentLoaded", loadAllItems);
+
+    </script>
+
+    {% include 'includes/footer.html' %}
+
+</body>
+
+</html>

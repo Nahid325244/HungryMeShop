@@ -1,0 +1,268 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hungry Me - Category</title>
+
+    <link rel="stylesheet" href="{% static 'Hungry_Me_Style.css' %}">
+    <script src="{% static 'script.js' %}"></script>
+
+    <link rel="icon" href="{% static 'Images/title_bar_icon.png' %}" type="image/x-icon">
+
+    <link href='https://fonts.googleapis.com/css?family=Poppins' rel='stylesheet'>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css"
+        integrity="sha512-Kc323vGBEqzTmouAECnVceyQqyqdsSiqLQISBL29aUW4U/M7pSPA/gEUZQqv1cwx4OnYxTxve5UMg5GT6L4JJg=="
+        crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+
+    <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+
+    <style>
+        .container {
+            max-width: 1200px;
+            margin: 100px auto;
+            padding: 20px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .container h2 {
+            font-size: 2.5rem;
+            text-align: center;
+            color: #ff7043;
+            margin-bottom: 30px;
+        }
+
+        .items {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-evenly;
+            align-items: center;
+            gap: 20px;
+            padding: 0 15px;
+        }
+
+        .item {
+            background-color: #fff5f5;
+            border-radius: 12px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            overflow: hidden;
+            text-align: center;
+            padding: 20px;
+            width: 350px;
+            height: 450px;
+            cursor: pointer;
+        }
+
+        .item:hover {
+            background-color: #fff1ff;
+            transform: translateY(-10px);
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.2);
+        }
+
+        .item img {
+            width: 200px;
+            height: 150px;
+            border-radius: 10px;
+            transition: transform 0.3s ease;
+        }
+
+        .item img:hover {
+            transform: scale(1.05);
+        }
+
+        .item h4 {
+            font-size: 1.6rem;
+            margin-top: 20px;
+            color: #333;
+            font-weight: 600;
+        }
+
+        .item .info {
+            font-size: 1rem;
+            color: #666;
+            margin-top: 10px;
+            line-height: 1.5;
+            max-height: 3.5em;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: -webkit-box;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 2;
+            line-clamp: 2;
+        }
+
+        .item .price {
+            font-size: 1.3rem;
+            color: #e67e22;
+            font-weight: bold;
+            margin-top: 15px;
+        }
+
+        .item .location {
+            font-size: 1.1rem;
+            color: #007bff;
+            font-style: italic;
+            margin-top: 10px;
+            line-height: 1.5;
+            max-height: 3.5em;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: -webkit-box;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 2;
+            line-clamp: 2;
+        }
+
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 40px;
+            text-decoration: none;
+            color: #007bff;
+            font-size: 1.1rem;
+            font-weight: bold;
+        }
+
+        .back-link:hover {
+            text-decoration: underline;
+        }
+
+        .quantity-add {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .quantity-add input[type="number"] {
+            width: 60px;
+            padding: 5px;
+            font-size: 1rem;
+            text-align: center;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        .add-to-cart {
+            background-color: #ff7043;
+            color: white;
+            border: none;
+            padding: 8px 14px;
+            font-size: 0.95rem;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+
+        .add-to-cart:hover {
+            background-color: #e65c2e;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+
+            .items {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            h2 {
+                font-size: 2rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            h2 {
+                font-size: 1.6rem;
+            }
+
+            .items {
+                grid-template-columns: 1fr;
+            }
+
+            .item h4 {
+                font-size: 1.3rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    {% include 'includes/header.html' %}
+
+    <div id="popup-message" class="popup-message hidden"></div>
+    <script>
+        const isAuthenticated = "{{ request.user.is_authenticated|yesno:'true,false' }}" === "true";
+    </script>
+
+    <div class="container">
+        <h2 id="category-title"></h2>
+        <div id="items-list" class="items"></div>
+        <a href="/#food-category-section" class="back-link">Back to Categories</a>
+    </div>
+
+    <script>
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const category = urlParams.get('type');
+
+        document.getElementById("category-title").innerText = category + " Items";
+        const itemsList = document.getElementById("items-list");
+
+        fetch(`/api/items-by-category/?category=${category}`)
+            .then(res => {
+                if (!res.ok) {
+                    throw new Error("Failed to load food items.");
+                }
+                return res.json();
+            })
+            .then(data => {
+                itemsList.innerHTML = "";
+                if (data.length === 0) {
+                    itemsList.innerHTML = "<p>No items found in this category.</p>";
+                } else {
+                    data.forEach(item => {
+                        const div = document.createElement("div");
+                        div.className = "item";
+                        div.innerHTML = `
+                                    <img src="${item.image}" alt="${item.name}">
+                                    <h4>${item.name}</h4>
+                                    <p class="info">${item.description}</p>
+                                    <p class="location"><span>Available in:</span> ${item.cities.join(", ")}</p>
+                                    <p class="price">Price: ৳${item.price}</p>
+                                    <div class="quantity-add">
+                                        <label for="qty-${item.id}">Qty:</label>
+                                        <input type="number" id="qty-${item.id}" name="quantity" min="1" value="1">
+                                        <button class="add-to-cart" onclick="addToCart('${item.id}', ${item.price}, '${item.image}', document.getElementById('qty-${item.id}').value)">
+                                            <i class="fa fa-cart-plus"></i> Add to Cart
+                                        </button>
+                                    </div>
+                                    `;
+                        itemsList.appendChild(div);
+                    });
+                }
+            })
+            .catch(err => {
+                console.error("Error:", err);
+                itemsList.innerHTML = "<p>Something went wrong while loading the items.</p>";
+            });
+
+    </script>
+
+    {% include 'includes/footer.html' %}
+
+</body>
+
+</html>

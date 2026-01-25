@@ -1,0 +1,556 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hungry Me - Be A Rider Of HUNGRY ME Bangladesh</title>
+
+    <link rel="stylesheet" href="{% static 'Hungry_Me_Style.css' %}">
+    <script src="{% static 'script.js' %}"></script>
+
+    <link rel="icon" href="{% static 'Images/title_bar_icon.png' %}" type="image/x-icon">
+
+    <link href='https://fonts.googleapis.com/css?family=Poppins' rel='stylesheet'>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css"
+        integrity="sha512-Kc323vGBEqzTmouAECnVceyQqyqdsSiqLQISBL29aUW4U/M7pSPA/gEUZQqv1cwx4OnYxTxve5UMg5GT6L4JJg=="
+        crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+    <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        .rider-application-page-container {
+            position: relative;
+            width: 100%;
+            min-height: 100vh;
+            background-image: url("{% static 'Images\deliveryman_image.jpg' %}");
+            background-repeat: no-repeat;
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            margin-bottom: 100px;
+            padding-top: 75px;
+        }
+
+        .rider-application-page-container .overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.4);
+            z-index: 1;
+        }
+
+        .rider-application-container {
+            position: relative;
+            z-index: 2;
+            width: 700px;
+            padding: 30px;
+            border-radius: 12px;
+            margin-bottom: 50px;
+        }
+
+        .form-step {
+            display: none;
+        }
+
+        .form-step-active {
+            display: block;
+        }
+
+        .btn-next,
+        .btn-back,
+        .btn-submit {
+            margin-top: 20px;
+            padding: 10px 20px;
+            border: none;
+            background-color: #1E90FF;
+            color: white;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .btn-back {
+            background-color: #888;
+            margin-right: 10px;
+        }
+
+
+        .application-form {
+            background: #fff;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 5px 20px rgba(255, 76, 76, 0.1);
+            max-width: 700px;
+            animation: fadeIn 0.8s ease-in-out;
+        }
+
+        .form-heading {
+            text-align: center;
+            margin-bottom: 25px;
+            color: #ff0066;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        .form-group label {
+            font-weight: bold;
+            display: block;
+            margin-bottom: 6px;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            border-color: #ff2600;
+            outline: none;
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(45deg, #007bff, #00c6ff);
+            border: none;
+            color: white;
+            border-radius: 10px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .summary-card {
+            background: #fff;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 5px 25px rgba(0, 0, 0, 0.12);
+            max-width: 550px;
+            margin: auto;
+            text-align: left;
+            animation: slideUp 0.8s ease-in-out;
+        }
+
+        .summary-heading {
+            text-align: center;
+            color: #444;
+            margin-bottom: 20px;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .label {
+            font-weight: bold;
+            color: #555;
+        }
+
+        .value {
+            color: #333;
+        }
+
+        .photo-license-container {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 20px;
+        }
+
+        .profile-photo {
+            width: 100px;
+            height: 100px;
+            object-fit: cover;
+            border-radius: 50%;
+            border: 2px solid #007bff;
+        }
+
+        .status-box {
+            text-align: center;
+            padding: 12px;
+            border-radius: 12px;
+            font-weight: bold;
+            font-size: 18px;
+            margin-bottom: 15px;
+            animation: pulse 1.5s infinite;
+        }
+
+        .status-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-approved {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-rejected {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .approved-message {
+            background: linear-gradient(45deg, #28a745, #85e085);
+            color: white;
+            padding: 15px;
+            text-align: center;
+            font-weight: bold;
+            border-radius: 10px;
+            margin-top: 15px;
+        }
+
+        .btn-go-dashboard {
+            display: inline-block;
+            margin-top: 10px;
+            background: #fff;
+            color: #28a745;
+            padding: 8px 15px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.05);
+            }
+
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        label:has(+ input[required]),
+        label:has(+ select[required]),
+        label:has(+ textarea[required]) {
+            position: relative;
+        }
+
+        label:has(+ input[required])::after,
+        label:has(+ select[required])::after,
+        label:has(+ textarea[required])::after {
+            content: " *";
+            color: red;
+            font-weight: bold;
+        }
+    </style>
+
+</head>
+
+<body>
+
+    {% include 'includes/header.html' %}
+
+    <div id="popup-message" class="popup-message hidden"></div>
+
+    <div class="rider-application-page-container">
+
+        <div class="overlay"></div>
+
+        <div id="deliveryman-container" class="rider-application-container">
+
+            <form id="deliverymanForm" enctype="multipart/form-data" class="application-form">
+                {% csrf_token %}
+                <h2 class="form-heading">🚴 Become a Delivery Partner</h2>
+
+                <div class="form-step form-step-active">
+                    <div class="form-group">
+                        <label>Full Name</label>
+                        <input type="text" id="full_name" name="full_name" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" id="email" name="email" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Phone</label>
+                        <input type="text" id="phone" name="phone" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Address</label>
+                        <textarea id="address" name="address" required></textarea>
+                    </div>
+
+                    <button type="button" class="btn-next">Next ➡</button>
+                </div>
+
+                <div class="form-step">
+                    <div class="form-group">
+                        <label>National ID Number</label>
+                        <input type="text" name="nid_number" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Vehicle Type</label>
+                        <select name="vehicle_type" required>
+                            <option value="" disabled selected>Select vehicle type</option>
+                            <option value="bike">Bike</option>
+                            <option value="car">Car</option>
+                            <option value="cycle">Cycle</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Experience (Years)</label>
+                        <input type="number" name="experience_years" min="0" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="city">Select Delivery Cities</label>
+                        <select id="city" name="cities" multiple required>
+                            {% for city in cities %}
+                            <option value="{{ city.id }}">{{ city.name }}</option>
+                            {% endfor %}
+                        </select>
+                        <small>Hold CTRL (Windows) or CMD (Mac) to select multiple cities</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Upload Driving License</label>
+                        <input type="file" name="driving_license" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Upload Your Photo</label>
+                        <input type="file" name="photo" required>
+                    </div>
+
+                    <button type="button" class="btn-back">⬅ Back</button>
+                    <button type="submit" class="btn-submit">Submit Application</button>
+                </div>
+            </form>
+
+
+            <div id="applicationSummary" class="summary-card hidden">
+                <h2 class="summary-heading">📋 Delivery Partner Application</h2>
+
+                <div class="status-box" id="statusBox">
+                    <span id="statusText">Pending</span>
+                </div>
+
+                <div class="photo-license-container">
+                    <div>
+                        <span class="label">Profile Photo:</span><br>
+                        <img id="sum_photo" src="" alt="Profile Photo" class="profile-photo">
+                    </div>
+                    <div>
+                        <span class="label">Driving License:</span><br>
+                        <a id="sum_license" href="" target="_blank">View Document</a>
+                    </div>
+                </div>
+
+                <div class="summary-row">
+                    <span class="label">Apply Date:</span>
+                    <span class="value" id="sum_applied"></span>
+                </div>
+                <div class="summary-row">
+                    <span class="label">Full Name:</span>
+                    <span class="value" id="sum_name"></span>
+                </div>
+                <div class="summary-row">
+                    <span class="label">Email:</span>
+                    <span class="value" id="sum_email"></span>
+                </div>
+                <div class="summary-row">
+                    <span class="label">Phone:</span>
+                    <span class="value" id="sum_phone"></span>
+                </div>
+                <div class="summary-row">
+                    <span class="label">NID Number:</span>
+                    <span class="value" id="sum_nid"></span>
+                </div>
+                <div class="summary-row">
+                    <span class="label">Address:</span>
+                    <span class="value" id="sum_address"></span>
+                </div>
+                <div class="summary-row">
+                    <span class="label">Vehicle:</span>
+                    <span class="value" id="sum_vehicle"></span>
+                </div>
+                <div class="summary-row">
+                    <span class="label">Experience:</span>
+                    <span class="value" id="sum_experience"></span>
+                </div>
+
+
+                <div id="approvedMessage" class="approved-message hidden">
+                    🎉 Congratulations! You are approved as a Delivery Partner!
+                    <a href="/available-orders/" class="btn-go-dashboard">Go to Dashboard</a>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <script>
+
+        const steps = document.querySelectorAll('.form-step');
+        const nextBtn = document.querySelectorAll('.btn-next');
+        const backBtn = document.querySelectorAll('.btn-back');
+
+        let currentStep = 0;
+
+        nextBtn.forEach(btn => {
+            btn.addEventListener('click', () => {
+                steps[currentStep].classList.remove('form-step-active');
+                currentStep++;
+                steps[currentStep].classList.add('form-step-active');
+            });
+        });
+
+        backBtn.forEach(btn => {
+            btn.addEventListener('click', () => {
+                steps[currentStep].classList.remove('form-step-active');
+                currentStep--;
+                steps[currentStep].classList.add('form-step-active');
+            });
+        });
+
+        document.addEventListener("DOMContentLoaded", () => {
+            fetch("/api/user-status/")
+                .then(res => res.json())
+                .then(data => {
+                    if (data.authenticated) {
+                        document.getElementById("full_name").value = data.name || "";
+                        document.getElementById("email").value = data.email || "";
+                        document.getElementById("phone").value = data.phone || "";
+                        document.getElementById("address").value = data.address || "";
+
+                        document.getElementById("full_name").readOnly = true;
+                        document.getElementById("email").readOnly = true;
+                        document.getElementById("phone").readOnly = true;
+                        document.getElementById("address").readOnly = true;
+                    }
+                })
+                .catch(err => console.error("Failed to load user info:", err));
+        });
+
+        document.getElementById("deliverymanForm").addEventListener("submit", async function (e) {
+            e.preventDefault();
+            const formData = new FormData(this);
+
+            let response = await fetch("/api/apply_for_rider/", {
+                method: "POST",
+                headers: { "X-CSRFToken": getCookie("csrftoken") },
+                body: formData
+            });
+
+            let data = await response.json();
+            if (data.success) {
+                Swal.fire({
+                    icon: "success",
+                    title: "Application Submitted 🎉",
+                    text: "We will review your application soon!",
+                    showConfirmButton: true,
+                });
+            } else {
+                Swal.fire("❌ Error", data.error || "Something went wrong", "error");
+            }
+        });
+
+        document.addEventListener("DOMContentLoaded", function () {
+            fetch("/api/rider_application_status/")
+                .then(res => res.json())
+                .then(data => {
+                    if (data.applied) {
+                        document.getElementById("deliverymanForm").classList.add("hidden");
+                        document.getElementById("applicationSummary").classList.remove("hidden");
+
+                        document.getElementById("sum_name").textContent = data.full_name;
+                        document.getElementById("sum_email").textContent = data.email;
+                        document.getElementById("sum_phone").textContent = data.phone;
+                        document.getElementById("sum_nid").textContent = data.nid_number;
+                        document.getElementById("sum_address").textContent = data.address;
+                        document.getElementById("sum_vehicle").textContent = data.vehicle_type;
+                        document.getElementById("sum_experience").textContent = data.experience_years;
+                        document.getElementById("sum_applied").textContent = data.applied_at;
+
+                        if (data.photo_url) {
+                            document.getElementById("sum_photo").src = data.photo_url;
+                        }
+                        if (data.license_url) {
+                            document.getElementById("sum_license").href = data.license_url;
+                        }
+
+                        const statusBox = document.getElementById("statusBox");
+                        const statusText = document.getElementById("statusText");
+                        statusText.textContent = data.status.charAt(0).toUpperCase() + data.status.slice(1);
+
+                        if (data.status === "approved") {
+                            statusBox.classList.add("status-approved");
+                            document.getElementById("approvedMessage").classList.remove("hidden");
+                        } else if (data.status === "rejected") {
+                            statusBox.classList.add("status-rejected");
+                        } else {
+                            statusBox.classList.add("status-pending");
+                        }
+                    }
+                });
+        });
+
+    </script>
+
+    {% include 'includes/footer.html' %}
+
+</body>
+
+</html>

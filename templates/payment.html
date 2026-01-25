@@ -1,0 +1,704 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hungry Me - Payment Of Order</title>
+
+    <link rel="stylesheet" href="{% static 'Hungry_Me_Style.css' %}">
+    <script src="{% static 'script.js' %}"></script>
+
+    <link rel="icon" href="{% static 'Images/title_bar_icon.png' %}" type="image/x-icon">
+
+    <link href='https://fonts.googleapis.com/css?family=Poppins' rel='stylesheet'>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css"
+        integrity="sha512-Kc323vGBEqzTmouAECnVceyQqyqdsSiqLQISBL29aUW4U/M7pSPA/gEUZQqv1cwx4OnYxTxve5UMg5GT6L4JJg=="
+        crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" />
+
+
+    <style>
+        .header {
+            background-color: #F7DBF0;
+            color: #ff2a58;
+            padding: 10px;
+            margin-top: 75px;
+            text-align: center;
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 36px;
+        }
+
+        .container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+            justify-content: center;
+            margin-top: 75px;
+            margin-bottom: 100px;
+        }
+
+        .cart-summary,
+        .billing-form {
+            background: #fff;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            flex: 1;
+            min-width: 300px;
+            max-width: 700px;
+        }
+
+        .cart-summary h2 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #ccc;
+            padding-bottom: 10px;
+        }
+
+        .coupon-section {
+            margin: 15px 0;
+        }
+
+        .coupon-section label {
+            font-weight: bold;
+            display: block;
+            margin-bottom: 6px;
+            color: #444;
+        }
+
+        .coupon-input-wrapper {
+            display: flex;
+            gap: 10px;
+        }
+
+        .coupon-input-wrapper input {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .apply-coupon-btn {
+            padding: 10px 16px;
+            border: none;
+            background: #28a745;
+            color: white;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .apply-coupon-btn:hover {
+            background: #218838;
+        }
+
+        .coupon-message {
+            margin-top: 6px;
+            font-size: 13px;
+            color: #28a745;
+        }
+
+        .price-details {
+            margin-top: 15px;
+            font-size: 15px;
+        }
+
+        .price-details p {
+            display: flex;
+            justify-content: space-between;
+            margin: 6px 0;
+        }
+
+        .price-details .total {
+            font-size: 18px;
+            font-weight: bold;
+            color: #e74c3c;
+        }
+
+        .cart-item {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            border-bottom: 1px solid #ddd;
+            padding: 10px 0;
+        }
+
+        .cart-item img {
+            width: 60px;
+            height: 60px;
+            object-fit: cover;
+            border-radius: 6px;
+        }
+
+        .item-details {
+            flex-grow: 1;
+        }
+
+        .item-details p {
+            margin: 3px 0;
+        }
+
+        .total {
+            text-align: right;
+            font-weight: bold;
+            font-size: 18px;
+            margin-top: 15px;
+        }
+
+        label {
+            display: block;
+            margin-top: 10px;
+        }
+
+        input,
+        select {
+            width: 95%;
+            padding: 8px;
+            margin-top: 4px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        .place-order-btn,
+        .print-btn {
+            width: 100%;
+            padding: 12px;
+            margin-top: 15px;
+            background-color: #ff2a58;
+            color: white;
+            border: none;
+            font-size: 16px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .place-order-btn:hover,
+        .print-btn:hover {
+            background-color: #c01b3f;
+        }
+
+        .receipt-section {
+            display: none;
+            background-color: white;
+            padding: 20px;
+            margin-top: 30px;
+            border-radius: 10px;
+        }
+
+        .receipt-section .comp-info {
+            width: 100%;
+            text-align: center;
+            margin-bottom: 50px;
+        }
+
+        .comp-info h1,
+        p {
+            padding: 0;
+            margin: 0;
+        }
+
+        .receipt-section h2 {
+            text-align: center;
+            border-bottom: 1px solid #ccc;
+            padding-bottom: 10px;
+        }
+
+        .payment-instruction {
+            margin-top: 10px;
+            padding: 10px;
+            background: #f9f9f9;
+            border-left: 4px solid #007bff;
+            display: none;
+        }
+
+        .success-message {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #d4edda;
+            border: 1px solid #c3e6cb;
+            border-radius: 5px;
+            color: #155724;
+            font-weight: bold;
+        }
+
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+
+            .receipt-section,
+            .receipt-section * {
+                visibility: visible;
+            }
+
+            .receipt-section {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                margin: 0;
+                padding: 0;
+            }
+
+            .print-btn {
+                display: none;
+            }
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.6);
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal-box {
+            background: #fff;
+            padding: 30px 20px;
+            border-radius: 15px;
+            max-width: 400px;
+            width: 80%;
+            text-align: center;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+            animation: slideUp 0.4s ease;
+            position: relative;
+        }
+
+        .modal-box h2 {
+            margin-bottom: 10px;
+            color: #ff2a58;
+        }
+
+        .modal-box p {
+            font-size: 16px;
+            color: #444;
+        }
+
+        .icon {
+            font-size: 40px;
+            margin-bottom: 15px;
+        }
+
+        .home-btn {
+            margin-top: 20px;
+            padding: 10px 20px;
+            background-color: #ff2a58;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        .home-btn:hover {
+            background-color: #79172c;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 12px;
+            right: 16px;
+            font-size: 22px;
+            cursor: pointer;
+            color: #999;
+            transition: color 0.3s ease;
+        }
+
+        .close-btn:hover {
+            color: #000;
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(30px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                background-color: rgba(0, 0, 0, 0);
+            }
+
+            to {
+                background-color: rgba(0, 0, 0, 0.6);
+            }
+        }
+
+        @media (max-width: 550px) {
+            .header h1 {
+                font-size: 20px;
+            }
+
+            .container {
+                margin-top: 20px;
+            }
+
+            .cart-summary,
+            .billing-form {
+                min-width: 280px;
+                max-width: 350px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    {% include 'includes/header.html' %}
+
+    <div id="popup-message" class="popup-message hidden"></div>
+
+    <div class="header">
+        <h1>Bill Payment</h1>
+    </div>
+
+    <div class="container">
+
+        <div class="cart-summary">
+            <h2>🛒 Order Summary</h2>
+
+            <div id="selectedItemsList"></div>
+
+            <div class="coupon-section">
+                <label for="couponCode">🎟️ Have a Coupon?</label>
+                <div class="coupon-input-wrapper">
+                    <input type="text" id="couponCode" placeholder="Enter coupon code">
+                    <button class="apply-coupon-btn" onclick="applyCoupon()">Apply</button>
+                </div>
+                <p id="couponMessage" class="coupon-message"></p>
+            </div>
+
+            <div class="price-details">
+                <p class="subtotal">Subtotal: <span id="subtotalAmount">৳0.00</span></p>
+                <p class="discount">Discount: <span id="discountAmount">৳0.00</span></p>
+                <hr>
+                <p class="total">Total: <span id="totalAmount">৳0.00</span></p>
+            </div>
+        </div>
+
+        <div class="billing-form">
+            <h2>Billing Details</h2>
+            <form id="billingForm">
+                <label for="name">Full Name:</label>
+                <input type="text" id="name" name="name" required>
+
+                <label for="phone">Phone Number:</label>
+                <input type="tel" id="phone" name="phone" required pattern="01[0-9]{9}" placeholder="e.g. 01XXXXXXXXX">
+
+                <label for="address">Full Shipping Address:</label>
+                <input type="text" id="address" name="address" required>
+
+                <label for="paymentMethod">Payment Method:</label>
+                <select id="paymentMethod" name="paymentMethod" required onchange="showInstruction()">
+                    <option value="">Select Method</option>
+                    <option value="Cash on Delivery">Cash on Delivery</option>
+                    <option value="Credit/Debit Card">Credit/Debit Card</option>
+                    <option value="Bkash">Bkash</option>
+                    <option value="Nagad">Nagad</option>
+                </select>
+
+                <div id="paymentInstruction" class="payment-instruction"></div>
+
+                <button type="submit" class="place-order-btn">Place Order</button>
+            </form>
+        </div>
+
+    </div>
+
+    <div class="receipt-section" id="receiptSection">
+        <div class="comp-info">
+            <h1>HUNGRY ME</h1>
+            <p>Your Cravings Our Duty To Serve Food. Your Online Food Partner</p>
+        </div>
+        <h2>Order Payment Receipt</h2>
+        <p><strong>Name:</strong> <span id="rName"></span></p>
+        <p><strong>Phone:</strong> <span id="rPhone"></span></p>
+        <p><strong>Address:</strong> <span id="rAddress"></span></p>
+        <p><strong>Payment Method:</strong> <span id="rMethod"></span></p>
+        <h3>Items:</h3>
+        <ul id="receiptItems"></ul>
+        <p class="total"><strong>Total:</strong> ৳<span id="rTotal"></span></p>
+        <button class="print-btn" onclick="window.print()">Print Receipt</button>
+    </div>
+
+    <script>
+
+        const selectedItemsList = document.getElementById("selectedItemsList");
+        const subtotalElem = document.getElementById("subtotalAmount");
+        const discountElem = document.getElementById("discountAmount");
+        const totalElem = document.getElementById("totalAmount");
+
+        let cartItems = [];
+        let discount = 0;
+        let coupcode = "";
+
+        displaySelectedItems();
+        function displaySelectedItems() {
+            fetch("/api/get-selected-cart/")
+                .then(res => res.json())
+                .then(data => {
+                    selectedItemsList.innerHTML = "";
+                    cartItems = data;
+
+                    let subtotal = 0;
+
+                    data.forEach(item => {
+                        const itemSubtotal = item.quantity * parseFloat(item.food_price);
+                        subtotal += itemSubtotal;
+
+                        const div = document.createElement("div");
+                        div.className = "cart-item";
+                        div.innerHTML = `
+                    <img src="${item.food_image}" alt="${item.food_name}">
+                    <div class="item-details">
+                        <p><strong>${item.food_name}</strong></p>
+                        <p>Qty: ${item.quantity}</p>
+                        <p>Subtotal: ৳${itemSubtotal.toFixed(2)}</p>
+                    </div>
+                `;
+                        selectedItemsList.appendChild(div);
+                    });
+
+                    updateSummary(subtotal);
+                })
+                .catch(err => {
+                    console.error("Error loading selected cart:", err);
+                    selectedItemsList.innerHTML = "<p>Failed to load cart.</p>";
+                });
+        }
+
+        function updateSummary(subtotal) {
+            subtotalElem.textContent = "৳" + subtotal.toFixed(2);
+            discountElem.textContent = "৳" + discount.toFixed(2);
+            totalElem.textContent = "৳" + (subtotal - discount).toFixed(2);
+        }
+
+        function applyCoupon() {
+            const code = document.getElementById("couponCode").value.trim();
+            const msg = document.getElementById("couponMessage");
+
+            if (!code) {
+                msg.textContent = "❌ Please enter a coupon code.";
+                msg.style.color = "red";
+                return;
+            }
+            coupcode = code
+
+            fetch(`/api/validate-coupon/?code=${code}`)
+                .then(res => res.json())
+                .then(data => {
+                    if (data.valid) {
+                        discount = data.discount;
+                        msg.textContent = "✅ " + data.message;
+                        msg.style.color = "green";
+                    } else {
+                        discount = 0;
+                        msg.textContent = "❌ " + data.message;
+                        msg.style.color = "red";
+                    }
+
+                    let subtotal = cartItems.reduce(
+                        (sum, item) => sum + item.quantity * parseFloat(item.food_price),
+                        0
+                    );
+                    updateSummary(subtotal);
+                })
+                .catch(err => {
+                    console.error("Error validating coupon:", err);
+                    msg.textContent = "⚠️ Something went wrong.";
+                    msg.style.color = "red";
+                });
+        }
+
+        function showInstruction() {
+            const method = document.getElementById("paymentMethod").value;
+            const instruction = document.getElementById("paymentInstruction");
+            instruction.style.display = "block";
+
+            switch (method) {
+                case "Credit/Debit Card":
+                    instruction.innerHTML = "Please enter your card details in the next step (simulated for now).";
+                    break;
+                case "Bkash":
+                    instruction.innerHTML = "Send payment to Bkash number <strong>01734187135</strong> and confirm.";
+                    break;
+                case "Nagad":
+                    instruction.innerHTML = "Send payment to Nagad number <strong>01734187135</strong> and confirm.";
+                    break;
+                case "Cash on Delivery":
+                    instruction.innerHTML = "You will pay the total amount in cash when the food is delivered.";
+                    break;
+                default:
+                    instruction.innerHTML = "";
+                    instruction.style.display = "none";
+            }
+        }
+
+        document.getElementById("billingForm").addEventListener("submit", function (e) {
+            e.preventDefault();
+            validateCartBeforeOrder()
+            placeOrder();
+
+            fetch("/api/get-selected-cart/")
+                .then(res => res.json())
+                .then(selectedItems => {
+                    const name = document.getElementById("name").value.trim();
+                    const phone = document.getElementById("phone").value.trim();
+                    const address = document.getElementById("address").value.trim();
+                    const method = document.getElementById("paymentMethod").value;
+
+                    if (!name || !phone || !address || !method) {
+                        Swal.fire({
+                            icon: "error",
+                            title: "Missing Information",
+                            text: "Please fill out all fields and select a payment method."
+                        });
+                        return;
+                    }
+
+                    document.getElementById("rName").textContent = name;
+                    document.getElementById("rPhone").textContent = phone;
+                    document.getElementById("rAddress").textContent = address;
+                    document.getElementById("rMethod").textContent = method;
+
+                    const receiptItems = document.getElementById("receiptItems");
+                    receiptItems.innerHTML = "";
+                    let total = 0;
+
+                    selectedItems.forEach(item => {
+                        const subtotal = item.quantity * parseFloat(item.food_price);
+                        const li = document.createElement("li");
+                        li.textContent = `${item.food_name} - Qty: ${item.quantity} - ৳ ${subtotal.toFixed(2)}`;
+                        receiptItems.appendChild(li);
+                        total += subtotal;
+                    });
+
+                    document.getElementById("rTotal").textContent = total.toFixed(2);
+                    document.getElementById("receiptSection").style.display = "block";
+                })
+                .catch(err => {
+                    Swal.fire({
+                        icon: "error",
+                        title: "Error",
+                        text: "Something went wrong while generating the receipt.",
+                        footer: "Details: " + err.message
+                    });
+                });
+
+
+        });
+
+        function validateCartBeforeOrder() {
+            const cities = new Set();
+            document.querySelectorAll(".cart-item").forEach(item => {
+                cities.add(item.dataset.cityId);
+            });
+
+            if (cities.size > 1) {
+                showPopup("⚠️ You can only order from shops within the same city at once.", "error");
+                return false;
+            }
+            return true;
+        }
+
+        function placeOrder() {
+            const name = document.getElementById("name").value.trim();
+            const phone = document.getElementById("phone").value.trim();
+            const address = document.getElementById("address").value.trim();
+            const paymentMethod = document.getElementById("paymentMethod").value;
+
+            if (!name || !phone || !address || !paymentMethod) {
+                Swal.fire({
+                    icon: "error",
+                    title: "Missing Fields",
+                    text: "Please fill in all required fields and select a payment method."
+                });
+                return;
+            }
+            fetch("/api/place-order/", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "X-CSRFToken": getCookie("csrftoken"),
+                },
+                body: JSON.stringify({
+                    name: name,
+                    phone: phone,
+                    address: address,
+                    paymentMethod: paymentMethod,
+                    coupon: coupcode,
+                }),
+            })
+                .then((res) => res.json())
+                .then((data) => {
+                    if (data.success) {
+                        let message = `✅ ${data.success}\nOrder ID: ${data.order_id}`;
+                        if (data.final_total) {
+                            message += `\nPayable: ৳${parseFloat(data.final_total).toFixed(2)}`;
+                        }
+                        Swal.fire({
+                            icon: "success",
+                            title: "Order Placed!",
+                            html: message.replace(/\n/g, "<br>"),
+                            showConfirmButton: true,
+                            confirmButtonText: "OK"
+                        }).then(() => {
+                            window.location.reload();
+                        });
+                    } else if (data.message) {
+                        Swal.fire({
+                            icon: "error",
+                            title: "Error",
+                            text: data.message
+                        });
+                    } else {
+                        Swal.fire({
+                            icon: "error",
+                            title: "Error",
+                            text: "Something went wrong"
+                        });
+                    }
+                })
+                .catch((error) => {
+                    Swal.fire({
+                        icon: "error",
+                        title: "Order Failed",
+                        text: "❌ Something went wrong while placing your order.",
+                        footer: "Error details: " + error.message
+                    });
+                });
+
+        }
+
+    </script>
+
+    {% include 'includes/footer.html' %}
+
+</body>
+
+</html>

@@ -1,0 +1,685 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hungry Me - Online Food Delivery System in Bangladesh</title>
+
+    <link rel="stylesheet" href="{% static 'Hungry_Me_Style.css' %}">
+    <script src="{% static 'script.js' %}"></script>
+
+    <link rel="icon" href="{% static 'Images/title_bar_icon.png' %}" type="image/x-icon">
+
+    <link href='https://fonts.googleapis.com/css?family=Poppins' rel='stylesheet'>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css"
+        integrity="sha512-Kc323vGBEqzTmouAECnVceyQqyqdsSiqLQISBL29aUW4U/M7pSPA/gEUZQqv1cwx4OnYxTxve5UMg5GT6L4JJg=="
+        crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+    <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+</head>
+
+<body>
+
+    {% include 'includes/header.html' %}
+
+    <div id="popup-message" class="popup-message hidden"></div>
+
+    <section class="section1">
+        <div class="righthalf">
+            <img src="{% static 'Images/sec1_image.webp' %}">
+        </div>
+        <div class="lefthalf">
+            <div class="subsection">
+                <h1>It's the food and groceries you love, delivered</h1>
+                <div class="inputsection">
+                    <input type="text" placeholder="Your street and street number">
+                    <button type="submit">Find Food</button>
+                </div>
+            </div>
+        </div>
+
+    </section>
+
+    <h2 class="section-title">Daily deals on HUNGRY ME</h2>
+    <div class="deals-wrapper">
+        <div class="deals-container">
+            <button class="scroll-btn left" onclick="scrollToLeft()">&#8592;</button>
+            <div class="deals-scroll" id="dealsScroll">
+
+                {% for deal in deals %}
+                <div class="deal-card" data-endtime="{{ deal.end_time|date:'c' }}">
+                    <span class="badge">{{ deal.discount_percentage }}% OFF</span>
+                    {% if deal.food_item.image %}
+                    <img src="{{ deal.food_item.image.url }}" alt="{{ deal.food_item.name }}">
+                    {% else %}
+                    <img src="{% static 'Images/default_food.jpg' %}" alt="{{ deal.food_item.name }}">
+                    {% endif %}
+                    <h3>{{ deal.food_item.name }}</h3>
+                    <div class="rating">⭐ {{ deal.food_item.rating|default:"4.5" }}</div>
+                    <p>{{ deal.food_item.category.name }}</p>
+                    <div class="details">
+                        <s>Tk {{ deal.food_item.price }}</s>
+                        &nbsp;→&nbsp; 💸 Tk {{ deal.discounted_price }}
+                    </div>
+                    <div class="details">
+                        ⏱️ <span class="countdown">Loading...</span> • {{ deal.shop.name }}
+                    </div>
+                    <div class="progress-container">
+                        <div class="progress-bar"></div>
+                    </div>
+                </div>
+                {% empty %}
+                <p>No daily deals available right now. Please check back later!</p>
+                {% endfor %}
+
+            </div>
+            <button class="scroll-btn right" onclick="scrollRight()">&#8594;</button>
+        </div>
+    </div>
+
+    <section class="section2">
+        <div class="textsection">
+            <h1>You prepare the food, we handle the rest</h1>
+        </div>
+        <div class="offersection">
+        </div>
+        <div class="textpart">
+            <div class="floatsection">
+                <h1>List your restaurant or shop on HUNGRY ME</h1>
+                <p>Would you like millions of new customers to enjoy your amazing food and groceries? So would we!
+                </p>
+                <p>It's simple: we list your menu and product lists online, help you process orders, pick them up,
+                    and deliver them to that Hungry One – in a heartbeat!</p>
+                <p>Interested? Let's start our partnership today!</p>
+                <button type="button" onclick="goToApplicationPage()">Get Started</button>
+            </div>
+        </div>
+    </section>
+
+    <section class="food-category-section" id="food-category-section">
+        <h2 class="section-heading">Browse by Category</h2>
+        <div class="category-grid">
+
+            <a href="/category/?type=Desi">
+                <div class="category-item">
+                    <img src="{% static 'Images/bangladeshi-icon.png' %}" alt="Bangladeshi">
+                    <span>Bangladeshi</span>
+                </div>
+            </a>
+
+            <a href="/category/?type=Chinese">
+                <div class="category-item">
+                    <img src="{% static 'Images/chinese-icon.png' %}" alt="Chinese">
+                    <span>Chinese</span>
+                </div>
+            </a>
+
+            <a href="/category/?type=Thai">
+                <div class="category-item">
+                    <img src="{% static 'Images/thailand-icon.jpeg' %}" alt="Thai">
+                    <span>Thai</span>
+                </div>
+            </a>
+
+            <a href="/category/?type=Pizza">
+                <div class="category-item">
+                    <img src="{% static 'Images/pizza-icon.png' %}" alt="Pizza">
+                    <span>Pizza</span>
+                </div>
+            </a>
+
+            <a href="/category/?type=Burger">
+                <div class="category-item">
+                    <img src="{% static 'Images/burger-icon.png' %}" alt="Burgers">
+                    <span>Burgers</span>
+                </div>
+            </a>
+
+            <a href="/category/?type=Dessert">
+                <div class="category-item">
+                    <img src=" {% static 'Images/dessert-icon.png' %}" alt="Desserts">
+                    <span>Desserts</span>
+                </div>
+            </a>
+
+            <a href="/category/?type=Sandwich">
+                <div class="category-item">
+                    <img src="{% static 'Images/sandwitch-icon.jpeg' %}" alt="Sandwitch">
+                    <span>Sandwich</span>
+                </div>
+            </a>
+
+            <a href="/category/?type=Noodles">
+                <div class="category-item">
+                    <img src="{% static 'Images/noodles-icon.jpeg' %}" alt="Noodles">
+                    <span>Noodles</span>
+                </div>
+            </a>
+
+            <a href="/category/?type=Salads">
+                <div class="category-item">
+                    <img src="{% static 'Images/salads-icon.jpeg' %}" alt="Salads">
+                    <span>Salads</span>
+                </div>
+            </a>
+
+            <a href="/category/?type=Beverages">
+                <div class="category-item">
+                    <img src="{% static 'Images\beverages.jpeg' %}" alt="Beverages">
+                    <span>Beverages</span>
+                </div>
+            </a>
+
+            <a href="/category/?type=Tea">
+                <div class="category-item">
+                    <img src="{% static 'Images\tea.jpeg' %}" alt="Tea">
+                    <span>Tea</span>
+                </div>
+            </a>
+
+            <a href="/category/?type=Coffee">
+                <div class="category-item">
+                    <img src="{% static 'Images\coffee.jpeg' %}" alt="Coffee">
+                    <span>Coffee</span>
+                </div>
+            </a>
+
+            <a href="/category/?type=Bakery">
+                <div class="category-item">
+                    <img src="{% static 'Images\bakery.jpeg' %}" alt="Bakery">
+                    <span>Bakery</span>
+                </div>
+            </a>
+
+            <a href="/category/?type=Bread">
+                <div class="category-item">
+                    <img src="{% static 'Images\bread.jpeg' %}" alt="Bread">
+                    <span>Bread</span>
+                </div>
+            </a>
+
+            <a href="/category/?type=Biriyani">
+                <div class="category-item">
+                    <img src="{% static 'Images\biriyani.jpeg' %}" alt="Biriyani">
+                    <span>Biriyani</span>
+                </div>
+            </a>
+
+            <a href="/category/?type=Snacks">
+                <div class="category-item">
+                    <img src="{% static 'Images\snacks.jpeg' %}" alt="Snacks">
+                    <span>Snacks</span>
+                </div>
+            </a>
+
+            <a href="/category/?type=Fruits">
+                <div class="category-item">
+                    <img src="{% static 'Images\fruits.jpeg' %}" alt="Fruits">
+                    <span>Fruits</span>
+                </div>
+            </a>
+
+            <a href="/category/?type=Dairy">
+                <div class="category-item">
+                    <img src="{% static 'Images\dairy.jpeg' %}" alt="Dairy">
+                    <span>Dairy</span>
+                </div>
+            </a>
+
+            <a href="/category/?type=Grains">
+                <div class="category-item">
+                    <img src="{% static 'Images\grains.jpeg' %}" alt="Grains">
+                    <span>Grains</span>
+                </div>
+            </a>
+
+            <a href="/category/?type=IceCream">
+                <div class="category-item">
+                    <img src="{% static 'Images\icecream.jpeg' %}" alt="IceCream">
+                    <span>IceCream</span>
+                </div>
+            </a>
+        </div>
+        <!-- <button onclick="showAll()" class="show-all-button">Show All</button> -->
+    </section>
+
+    <section class="section3">
+        <div class="textpart">
+            <h1>Find us in these cities and many more!</h1>
+        </div>
+        <div class="areas">
+            <div class="city">
+                <a href="/shops/?city=Dhaka">
+                    <div class="figure">
+                        <img src="{% static 'Images/city-title-Dhaka.webp' %}" alt="Dhaka">
+                        <div class="caption">Dhaka</div>
+                    </div>
+                </a>
+            </div>
+            <div class="city">
+                <a href="/shops/?city=Bagerhat">
+                    <div class="figure">
+                        <img src="{% static 'Images/city-tile-Bagerhat.webp' %}" alt="Dhaka">
+                        <div class="caption">
+                            Bagerhat
+                        </div>
+                    </div>
+                </a>
+            </div>
+            <div class="city">
+                <a href="/shops/?city=Bandarban">
+                    <div class="figure">
+                        <img src="{% static 'Images/city-tile-Bandarban.webp' %}" alt="Dhaka">
+                        <div class="caption">
+                            Bandarban
+                        </div>
+                    </div>
+                </a>
+            </div>
+            <div class="city">
+                <a href="/shops/?city=Barguna">
+                    <div class="figure">
+                        <img src="{% static 'Images/city-tile-Barguna.webp' %}" alt="Dhaka">
+                        <div class="caption">
+                            Barguna
+                        </div>
+                    </div>
+                </a>
+            </div>
+            <div class="city">
+                <a href="/shops/?city=Barisal">
+                    <div class="figure">
+                        <img src="{% static 'Images/city-tile-Barisal.webp' %}" alt="Dhaka">
+                        <div class="caption">
+                            Barisal
+                        </div>
+                    </div>
+                </a>
+            </div>
+            <div class="city">
+                <a href="/shops/?city=Bhola">
+                    <div class="figure">
+                        <img src="{% static 'Images/city-tile-Bhola.webp' %}" alt="Dhaka">
+                        <div class="caption">
+                            Bhola
+                        </div>
+                    </div>
+                </a>
+            </div>
+            <div class="city">
+                <a href="/shops/?city=Bogra">
+                    <div class="figure">
+                        <img src="{% static 'Images/city-tile-Bogra.webp' %}" alt="Dhaka">
+                        <div class="caption">
+                            Bogra
+                        </div>
+                    </div>
+                </a>
+            </div>
+            <div class="city">
+                <a href="/shops/?city=Brahmanbaria">
+                    <div class="figure">
+                        <img src="{% static 'Images/city-tile-Brahmanbaria.webp' %}" alt="Dhaka">
+                        <div class="caption">
+                            Brahmanbaria
+                        </div>
+                    </div>
+                </a>
+            </div>
+            <div class="city">
+                <a href="/shops/?city=Chandpur">
+                    <div class="figure">
+                        <img src="{% static 'Images/city-tile-Chandpur.webp' %}" alt="Dhaka">
+                        <div class="caption">
+                            Chandpur
+                        </div>
+                    </div>
+                </a>
+            </div>
+            <div class="city">
+                <a href="/shops/?city=Chuadanga">
+                    <div class="figure">
+                        <img src="{% static 'Images/city-tile-Chuadanga.webp' %}" alt="Dhaka">
+                        <div class="caption">
+                            Chuadanga
+                        </div>
+                    </div>
+                </a>
+            </div>
+            <div class="city">
+                <a href="/shops/?city=Cumilla">
+                    <div class="figure">
+                        <img src="{% static 'Images/city-tile-cumilla.webp' %}" alt="Dhaka">
+                        <div class="caption">
+                            Cumilla
+                        </div>
+                    </div>
+                </a>
+            </div>
+            <div class="city">
+                <a href="/shops/?city=Chittagong">
+                    <div class="figure">
+                        <img src="{% static 'Images/city-title-Chittagong.webp' %}" alt="Dhaka">
+                        <div class="caption">
+                            Chittagong
+                        </div>
+                    </div>
+                </a>
+            </div>
+            <div class="city">
+                <a href="/shops/?city=Feni">
+                    <div class="figure">
+                        <img src="{% static 'Images/city-tile-feni.webp' %}" alt="Dhaka">
+                        <div class="caption">
+                            Feni
+                        </div>
+                    </div>
+                </a>
+            </div>
+            <div class="city">
+                <a href="/shops/?city=CoxsBazaar">
+                    <div class="figure">
+                        <img src="{% static 'Images/city-title-Coxs_Bazaar.webp' %}" alt="Dhaka">
+                        <div class="caption">
+                            Cox's Bazaar
+                        </div>
+                    </div>
+                </a>
+            </div>
+            <div class="city">
+                <a href="/shops/?city=Rajshahi">
+                    <div class="figure">
+                        <img src="{% static 'Images/city-tile-Rajshahi.webp' %}" alt="Dhaka">
+                        <div class="caption">
+                            Rajshahi
+                        </div>
+                    </div>
+                </a>
+            </div>
+            <div class="city">
+                <a href="/shops/?city=Rangpur">
+                    <div class="figure">
+                        <img src="{% static 'Images/city-tile-Rangpur.webp' %}" alt="Dhaka">
+                        <div class="caption">
+                            Rangpur
+                        </div>
+                    </div>
+                </a>
+            </div>
+            <div class="city">
+                <a href="/shops/?city=Savar">
+                    <div class="figure">
+                        <img src="{% static 'Images/city-tile-Savar.webp' %}" alt="Dhaka">
+                        <div class="caption">
+                            Savar
+                        </div>
+                    </div>
+                </a>
+            </div>
+            <div class="city">
+                <a href="/shops/?city=Sylhet">
+                    <div class="figure">
+                        <img src="{% static 'Images/city-tile-Sylhet.jpeg' %}" alt="Sylhet">
+                        <div class="caption">
+                            Sylhet
+                        </div>
+                    </div>
+                </a>
+            </div>
+            <div class="city">
+                <a href="/shops/?city=Tongi">
+                    <div class="figure">
+                        <img src="{% static 'Images/city-tile-Tongi.webp' %}" alt="Sylhet">
+                        <div class="caption">
+                            Tongi
+                        </div>
+                    </div>
+                </a>
+            </div>
+            <div class="city">
+                <a href="/shops/?city=Gopalganj">
+                    <div class="figure">
+                        <img src="{% static 'Images/city-tile-Gopalganj.webp' %}" alt="Sylhet">
+                        <div class="caption">
+                            Gopalganj
+                        </div>
+                    </div>
+                </a>
+            </div>
+            <div class="city">
+                <a href="/shops/?city=Jessore">
+                    <div class="figure">
+                        <img src="{% static 'Images/city-tile-Jessore.webp' %}" alt="Sylhet">
+                        <div class="caption">
+                            Jessore
+                        </div>
+                    </div>
+                </a>
+            </div>
+            <div class="city">
+                <a href="/shops/?city=Keraniganj">
+                    <div class="figure">
+                        <img src="{% static 'Images/city-tile-Keraniganj.webp' %}" alt="Sylhet">
+                        <div class="caption">
+                            Keraniganj
+                        </div>
+                    </div>
+                </a>
+            </div>
+            <div class="city">
+                <a href="/shops/?city=Khulna">
+                    <div class="figure">
+                        <img src="{% static 'Images/city-tile-Khulna.webp' %}" alt="Sylhet">
+                        <div class="caption">
+                            Khulna
+                        </div>
+                    </div>
+                </a>
+            </div>
+            <div class="city">
+                <a href="/shops/?city=Kishoreganj">
+                    <div class="figure">
+                        <img src="{% static 'Images/city-tile-Kishoreganj.webp' %}" alt="Sylhet">
+                        <div class="caption">
+                            Kishoreganj
+                        </div>
+                    </div>
+                </a>
+            </div>
+            <div class="city">
+                <a href="/shops/?city=Kushtia">
+                    <div class="figure">
+                        <img src="{% static 'Images/city-tile-Kushtia.webp' %}" alt="Sylhet">
+                        <div class="caption">
+                            Kushtia
+                        </div>
+                    </div>
+                </a>
+            </div>
+            <div class="city">
+                <a href="/shops/?city=Munshiganj">
+                    <div class="figure">
+                        <img src="{% static 'Images/city-tile-Munshiganj.webp' %}" alt="Sylhet">
+                        <div class="caption">
+                            Munshiganj
+                        </div>
+                    </div>
+                </a>
+            </div>
+            <div class="city">
+                <a href="/shops/?city=Naogaon">
+                    <div class="figure">
+                        <img src="{% static 'Images/city-tile-Naogaon.webp' %}" alt="Sylhet">
+                        <div class="caption">
+                            Naogaon
+                        </div>
+                    </div>
+                </a>
+            </div>
+            <div class="city">
+                <a href="/shops/?city=Pabna">
+                    <div class="figure">
+                        <img src="{% static 'Images/city-tile-Pabna.webp' %}" alt="Sylhet">
+                        <div class="caption">
+                            Pabna
+                        </div>
+                    </div>
+                </a>
+            </div>
+            <div class="city">
+                <a href="/shops/?city=Shariatpur">
+                    <div class="figure">
+                        <img src="{% static 'Images/city-tile-Shariatpur.webp' %}" alt="Sylhet">
+                        <div class="caption">
+                            Shariatpur
+                        </div>
+                    </div>
+                </a>
+            </div>
+            <div class="city">
+                <a href="/shops/?city=Sirajganj">
+                    <div class="figure">
+                        <img src="{% static 'Images/city-tile-Sirajganj.webp' %}" alt="Sylhet">
+                        <div class="caption">
+                            Sirajganj
+                        </div>
+                    </div>
+                </a>
+            </div>
+            <div class="city">
+                <a href="/shops/?city=Tangail">
+                    <div class="figure">
+                        <img src="{% static 'Images/city-tile-Tangail.webp' %}" alt="Sylhet">
+                        <div class="caption">
+                            Tangail
+                        </div>
+                    </div>
+                </a>
+            </div>
+            <div class="city">
+                <a href="/shops/?city=Jamalpur">
+                    <div class="figure">
+                        <img src="{% static 'Images/city-tile-Jamalpur.webp' %}" alt="Sylhet">
+                        <div class="caption">
+                            Jamalpur
+                        </div>
+                    </div>
+                </a>
+            </div>
+            <div class="city">
+                <a href="/shops/?city=Natore">
+                    <div class="figure">
+                        <img src="{% static 'Images/city-tile-Natore.webp' %}" alt="Sylhet">
+                        <div class="caption">
+                            Natore
+                        </div>
+                    </div>
+                </a>
+            </div>
+            <div class="city">
+                <a href="/shops/?city=Lakshmipur">
+                    <div class="figure">
+                        <img src="{% static 'Images/city-tile-Lakshmipur.webp' %}" alt="Sylhet">
+                        <div class="caption">
+                            Lakshmipur
+                        </div>
+                    </div>
+                </a>
+            </div>
+            <div class="city">
+                <a href="/shops/?city=Jhenaidha">
+                    <div class="figure">
+                        <img src="{% static 'Images/city-tile-Jhenaidha.webp' %}" alt="Sylhet">
+                        <div class="caption">
+                            Jhenaidha
+                        </div>
+                    </div>
+                </a>
+            </div>
+            <div class="city">
+                <a href="/shops/?city=Mymensingh">
+                    <div class="figure">
+                        <img src="{% static 'Images/city-tile-Mymensingh.webp' %}" alt="Sylhet">
+                        <div class="caption">
+                            Mymensingh
+                        </div>
+                    </div>
+                </a>
+            </div>
+            <div class="city">
+                <a href="/shops/?city=Faridpur">
+                    <div class="figure">
+                        <img src="{% static 'Images/city-tile-Faridpur.webp' %}" alt="Sylhet">
+                        <div class="caption">
+                            Faridpur
+                        </div>
+                    </div>
+                </a>
+            </div>
+            <div class="city">
+                <a href="/shops/?city=Noakhali">
+                    <div class="figure">
+                        <img src="{% static 'Images/city-tile-noakhali.webp' %}" alt="Sylhet">
+                        <div class="caption">
+                            Noakhali
+                        </div>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <section class="section4">
+        <div class="innersection">
+            <div class="textsection">
+                <h1>Put us in your pocket</h1>
+            </div>
+            <div class="infosection">
+                <div class="subsection">
+                    <h2>Download the food and groceries you love</h2>
+                    <div class="qrcode">
+                        <img src="{% static 'Images/bdhomepageqrcode.png' %}" width="100px">
+                        <p>It's all at your fingertips – the restaurants and shops you love. Find the right food and
+                            groceries to suit your mood, and make the first bite last. Go ahead, download us.</p>
+                    </div>
+                    <div class="linksection">
+                        <a href="#"><img src="{% static 'Images/apple_store logo.png' %}" class="apple"></a>
+                        <a href="#"><img src="{% static 'Images/google-play-badge-logo-png-transparent.png' %}"
+                                class="google"></a>
+                        <a href="#"><img src="{% static 'Images/app-huawei-uk-icon-2048x614-y4lce193.png' %}"
+                                class="huawei"></a>
+                    </div>
+                </div>
+                <div class="mobile">
+                    <img src="{% static 'Images/home-foodpanda-apps.webp' %}">
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <section class="section5">
+        <div class="headingpart">
+            <h1>Take your office out to lunch</h1>
+        </div>
+        <div class="mainpart"></div>
+        <div class="floatpart">
+            <div class="floatmsg">
+                <h2>HungryMe for business</h2>
+                <p>Order lunch or fuel for work-from-home, late nights in the office, corporate events, client meetings,
+                    and much more.</p>
+                <button type="button">Get Started</button>
+            </div>
+        </div>
+    </section>
+
+    {% include 'includes/footer.html' %}
+
+</body>
+
+</html>

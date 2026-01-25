@@ -1,0 +1,274 @@
+{% load static %}
+{% load custom_filters %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hungry Me - My Shop Orders</title>
+
+    <link rel="stylesheet" href="{% static 'Hungry_Me_Style.css' %}">
+    <script src="{% static 'script.js' %}"></script>
+
+    <link rel="icon" href="{% static 'Images/title_bar_icon.png' %}" type="image/x-icon">
+
+    <link href='https://fonts.googleapis.com/css?family=Poppins' rel='stylesheet'>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css"
+        integrity="sha512-Kc323vGBEqzTmouAECnVceyQqyqdsSiqLQISBL29aUW4U/M7pSPA/gEUZQqv1cwx4OnYxTxve5UMg5GT6L4JJg=="
+        crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+
+    <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <style>
+        .header {
+            background-color: #F7DBF0;
+            color: #ff2a58;
+            padding: 10px;
+            margin-top: 75px;
+            text-align: center;
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 36px;
+        }
+
+        .shop-orders-container {
+            max-width: 1500px;
+            margin: 80px auto;
+            padding: 20px;
+            background-color: #fff;
+            border-radius: 8px;
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .shop-orders-container h2 {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .orders-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .orders-table th,
+        .orders-table td {
+            border: 2px solid #ff0000;
+            padding: 12px;
+            text-align: center;
+        }
+
+        .orders-table th {
+            background-color: #ffc9fc;
+            font-weight: bold;
+        }
+
+        .orders-table button {
+            background-color: #ff297b;
+            padding: 10px 15px;
+            border: none;
+            color: white;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+
+        .no-orders {
+            text-align: center;
+            margin-top: 40px;
+            font-size: 18px;
+            color: #666;
+        }
+
+
+
+        .order-status.pending {
+            color: rgb(255, 0, 0);
+            font-weight: bold;
+        }
+
+        .order-status.done {
+            color: green;
+            font-weight: bold;
+        }
+
+        .orders-table td ul {
+            margin: 0;
+            padding-left: 15px;
+        }
+
+        .status-badge {
+            padding: 4px 10px;
+            border-radius: 6px;
+            color: #fff;
+            font-weight: 600;
+            text-transform: uppercase;
+            display: inline-block;
+            min-width: 80px;
+            text-align: center;
+            font-size: 0.85rem;
+        }
+
+        .status-pending {
+            background-color: #ff8622;
+        }
+
+        .status-picked {
+            background-color: #1eff31;
+            color: #000;
+        }
+
+        .status-done {
+            background-color: #ff1e9a;
+        }
+
+        .action {
+            padding: 10px 15px;
+            background-color: #00ff4c;
+            color: rgb(0, 0, 0);
+            border-radius: 10px;
+        }
+
+        @media (max-width: 480px) {
+            .header {
+                padding: 15px;
+            }
+
+            .header h1 {
+                font-size: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    {% include 'includes/header.html' %}
+
+    <div id="popup-message" class="popup-message hidden"></div>
+
+    <div class="header">
+        <h1>Orders for - {{ shop.name }}</h1>
+    </div>
+
+    <div class="shop-orders-container container my-5">
+        <h2 class="mb-4">My Shop Order Logs</h2>
+
+        {% if orders_dict %}
+        <div class="table-responsive">
+            <table class="table table-hover table-bordered align-middle text-center orders-table">
+                <thead class="table-primary">
+                    <tr>
+                        <th>Order ID</th>
+                        <th>Customer Info</th>
+                        <th>Item x Quantity</th>
+                        <th>Bill</th>
+                        <th>Delivery Status</th>
+                        <th>Delivery Man</th>
+                        <th>Hand Over</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for order, items in orders_dict.items %}
+                    <tr>
+                        <td>#{{ order.id }}</td>
+                        <td>{{ order.user.first_name }}<br>
+                            ({{ order.user.userprofile.phone }})
+                        </td>
+                        <td>
+                            {% for item in items %}
+                            {{ item.food_item.name }} × {{ item.quantity }}<br>
+                            {% endfor %}
+                        </td>
+                        <td>
+                            {{ items|sum_order_items }}
+                        </td>
+                        <td>
+                            <span class="status-badge status-{{ order.status }}">
+                                {{ order.status }}
+                            </span>
+
+                        </td>
+                        <td>
+                            {% if order.rider %}
+                            <span>{{ order.rider.first_name }} ({{ order.rider.userprofile.phone }})</span>
+                            {% else %}
+                            <span>No rider picked yet</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if order.status == 'picked' or order.status == 'done' %}
+                            {% for item in items %}
+                            {% if forloop.first %}
+                            {% if not item.is_handovered %}
+                            <button onclick="markAsDone('{{ order.id }}')">Mark as Done</button>
+                            {% else %}
+                            <span class="action">Done</span>
+                            {% endif %}
+                            {% endif %}
+                            {% endfor %}
+                            {% endif %}
+
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="text-muted">No orders yet for your shop.</p>
+        {% endif %}
+    </div>
+
+    <script>
+
+        function markAsDone(orderId) {
+            fetch(`/order/${orderId}/mark_done/`, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': getCookie('csrftoken'),
+                    'Content-Type': 'application/json',
+                },
+                credentials: 'same-origin'
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        Swal.fire({
+                            icon: "success",
+                            title: "Success",
+                            text: "✅ Order status updated successfully!",
+                            timer: 2000,
+                            showConfirmButton: false
+                        }).then(() => {
+                            window.location.reload();
+                        });
+                    } else {
+                        Swal.fire({
+                            icon: "error",
+                            title: "Update Failed",
+                            text: "❌ Failed to update order status."
+                        });
+                    }
+                })
+                .catch(() => {
+                    Swal.fire({
+                        icon: "error",
+                        title: "Error",
+                        text: "❌ An error occurred while updating the order."
+                    });
+                });
+
+        }
+
+    </script>
+
+    {% include 'includes/footer.html' %}
+
+</body>
+
+</html>

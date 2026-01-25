@@ -1,0 +1,235 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hungry Me - Shops In This City</title>
+
+    <link rel="icon" href="{% static 'Images/title_bar_icon.png' %}" type="image/x-icon">
+
+    <link rel="stylesheet" href="{% static 'Hungry_Me_Style.css' %}">
+    <script src="{% static 'script.js' %}"></script>
+
+    <link href='https://fonts.googleapis.com/css?family=Poppins' rel='stylesheet'>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css"
+        integrity="sha512-Kc323vGBEqzTmouAECnVceyQqyqdsSiqLQISBL29aUW4U/M7pSPA/gEUZQqv1cwx4OnYxTxve5UMg5GT6L4JJg=="
+        crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+    <style>
+        .food-city-info {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-top: 75px;
+            background-color: #ffe7e7;
+        }
+
+        .info-content {
+            display: flex;
+            align-items: center;
+            flex-wrap: nowrap;
+            width: 100%;
+            gap: 200px;
+            justify-content: space-evenly;
+        }
+
+        .info-text h1 {
+            text-align: center;
+            font-size: 4.5em;
+            color: #464646;
+        }
+
+        .info-image img {
+            height: 300px;
+            max-width: 100%;
+            border-radius: 40px;
+            margin-top: 5px;
+        }
+
+
+
+        .shop-container {
+            max-width: 1200px;
+            margin: 80px auto;
+            padding: 0 20px;
+        }
+
+        .page-heading {
+            text-align: center;
+            font-size: 2rem;
+            margin-bottom: 30px;
+            color: #333;
+        }
+
+        .shop-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 30px;
+        }
+
+        .shop-card {
+            max-width: 350px;
+            background-color: #fff;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            transition: transform 0.2s ease;
+            text-align: center;
+        }
+
+        .shop-card:hover {
+            background-color: #ffdaf5;
+            transform: scale(1.05);
+        }
+
+        .shop-card img {
+            width: 100%;
+            height: 160px;
+            object-fit: cover;
+        }
+
+        .shop-card a {
+            text-decoration: none;
+        }
+
+        .shop-info {
+            padding: 15px;
+        }
+
+        .shop-info h3 {
+            margin: 5px 0 5px;
+            color: #2c3e50;
+        }
+
+        .shop-info p {
+            color: #4b4b4b;
+            font-size: 0.95rem;
+        }
+
+        .no-shops {
+            text-align: center;
+            font-size: 1.2rem;
+            color: #999;
+            margin-top: 40px;
+        }
+
+        @media (max-width: 1024px) {
+            .food-city-info {
+                margin-top: 75px;
+            }
+
+            .info-content {
+                flex-wrap: nowrap;
+                gap: 0;
+            }
+
+            .info-text h1 {
+                font-size: 3.0em;
+            }
+
+            .food-container {
+                text-align: center;
+                margin: 50px auto;
+                width: 100%;
+            }
+
+            .food-container h1 {
+                text-align: left;
+                font-size: 30px;
+                margin: 30px 50px;
+                color: #333;
+            }
+
+            .food-list {
+                gap: 10px;
+            }
+
+            .food-item {
+                margin: 0;
+            }
+
+        }
+
+        @media (max-width: 768px) {
+            .info-content {
+                flex-wrap: wrap;
+                gap: 0;
+            }
+
+            .info-text h1 {
+                font-size: 2.8em;
+                margin-top: 15px;
+            }
+
+            .food-container {
+                width: 100%;
+            }
+
+            .food-container h1 {
+                font-size: 30px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .info-text h1 {
+                font-size: 2.1em;
+            }
+
+            .food-container {
+                width: 95%;
+            }
+
+            .food-container h1 {
+                font-size: 25px;
+            }
+        }
+    </style>
+
+</head>
+
+<body>
+
+    {% include 'includes/header.html' %}
+
+    <div id="popup-message" class="popup-message hidden"></div>
+
+    <div class="food-city-info">
+        <div class="info-content">
+            <div class="info-text">
+                <h1 id="cityTitle">Shops in {{ city.name }} City</h1>
+            </div>
+            <div class="info-image">
+                <img src="{% static 'Images/city_shops_image.jpg' %}" alt="{{ city.name }}">
+            </div>
+        </div>
+    </div>
+
+    <div class="shop-container">
+        <h2 class="page-heading">Listed Shops in {{ city.name }}</h2>
+        <div class="shop-grid" id="shop-list">
+            {% for shop in shops %}
+            <div class="shop-card">
+                <a href="{% url 'items' %}?shop={{ shop.id }}">
+                    <img src="{{ shop.image.url }}" alt="{{ shop.name }}">
+                    <div class="shop-info">
+                        <h3>{{ shop.name }}</h3>
+                        <p>Type: {{ shop.category }}</p>
+                    </div>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+
+        {% if not shops %}
+        <p class="no-shops">No shops found in this city.</p>
+        {% endif %}
+    </div>
+
+    {% include 'includes/footer.html' %}
+
+</body>
+
+</html>

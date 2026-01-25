@@ -1,0 +1,17 @@
+DROP DATABASE hungry_me;
+
+DROP USER 'fooduser'@'localhost';
+
+CREATE DATABASE hungry_me CHARACTER SET UTF8MB4 COLLATE utf8mb4_unicode_ci;
+
+CREATE USER 'fooduser'@'localhost' IDENTIFIED BY '*A1511944068z#';
+GRANT ALL PRIVILEGES ON hungry_me.* TO 'fooduser'@'localhost';
+FLUSH PRIVILEGES;
+
+
+python manage.py makemigrations
+python manage.py migrate
+
+
+
+python manage.py createsuperuser

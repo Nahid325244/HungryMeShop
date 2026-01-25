@@ -1,0 +1,146 @@
+<header>
+
+    {% load static %}
+
+    <nav class="navbar">
+
+        <div class="base-part">
+            <div class="menu-icon" onclick="toggleSidebar()">
+                <i class="fa-solid fa-bars"></i>
+            </div>
+
+            <div class="logo" onclick="gotolander()">
+                <img src="{% static 'Images/navbar_logo.png' %}" alt="Hungry Me Logo">
+            </div>
+        </div>
+
+        <div class="menu"></div>
+
+    </nav>
+
+    <div id="sidebar" class="sidebar">
+
+        <button class="close-btn" onclick="toggleSidebar()">&times;</button>
+
+        <div class="sidebar-content">
+
+            <div class="profile-section">
+                <img src="{% static 'Images/default-avatar-icon.jpg' %}" alt="User Avatar" class="profile-avatar">
+                <div class="profile-details">
+                    {% if user.is_authenticated %}
+                    <h3>{{ user.first_name }}</h3>
+                    <p>{{ user.email }}</p>
+                    {% else %}
+                    <h3>Welcome</h3>
+                    <p>Please log in</p>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="divider"></div>
+
+            {% if user.is_authenticated %}
+            <div class="profile-actions">
+                <button class="sidebar-btn" onclick="toggleSidebar(); editProfile()">
+                    <i class="fa-solid fa-user-pen"></i> Edit Profile
+                </button>
+
+                <button id="editShopInfo" class="sidebar-btn" onclick="toggleSidebar(); editShopInfo()">
+                    <i class="fa-solid fa-store"></i> Edit Shop Info
+                </button>
+
+                <button id="editRiderInfo" class="sidebar-btn" onclick="toggleSidebar(); editRiderInfo()">
+                    <i class="fa-solid fa-bicycle"></i> Edit Rider Info
+                </button>
+            </div>
+            {% endif %}
+
+            {% if not user.is_authenticated %}
+            <button class="sidebar-btn primary" onclick="toggleSidebar(); openModal('login')">
+                <i class="fa-solid fa-right-to-bracket"></i> Log In
+            </button>
+            <button class="sidebar-btn secondary" onclick="toggleSidebar(); openModal('signup')">
+                <i class="fa-solid fa-user-plus"></i> Sign Up
+            </button>
+            <div class="divider"></div>
+            {% endif %}
+
+            <button class="sidebar-btn" onclick="toggleSidebar(); gotocart()">
+                <i class="fa-solid fa-cart-shopping"></i> My Cart
+            </button>
+            <button class="sidebar-btn" onclick="toggleSidebar(); gotoorderhistory()">
+                <i class="fa-solid fa-scroll"></i> My Orders
+            </button>
+            <button class="sidebar-btn" id="shop-history-btn" onclick="toggleSidebar(); gotoShopOrders()">
+                <i class="fa-solid fa-store"></i> Shop's Orders
+            </button>
+            <button class="sidebar-btn" id="menu-btn" onclick="toggleSidebar(); gotoShopMenu()">
+                <i class="fa-solid fa-utensils"></i> Shop Menu
+            </button>
+            <button class="sidebar-btn" id="rider-btn" onclick="toggleSidebar(); gotoRideDashboard()">
+                <i class="fa-solid fa-bicycle"></i> Available Orders
+            </button>
+
+            <div class="divider"></div>
+
+            <div class="language-selector">
+                <button id="language-toggle" class="language-toggle">
+                    <img id="current-flag" src="https://flagcdn.com/us.svg" alt="EN">
+                    <span id="current-lang">English</span>
+                    <i class="fa-solid fa-chevron-down"></i>
+                </button>
+
+                <ul class="language-dropdown" id="language-dropdown">
+                    <li data-lang="en" data-label="English" data-flag="https://flagcdn.com/us.svg">
+                        <img src="https://flagcdn.com/us.svg" alt="EN"> English
+                    </li>
+                    <li data-lang="bn" data-label="বাংলা" data-flag="https://flagcdn.com/bd.svg">
+                        <img src="https://flagcdn.com/bd.svg" alt="BN"> বাংলা
+                    </li>
+                </ul>
+            </div>
+
+        </div>
+
+        {% if user.is_authenticated %}
+        <button class="sidebar-btn danger" onclick="toggleSidebar(); logoutUser()">
+            <i class="fa-solid fa-right-from-bracket"></i> Logout
+        </button>
+        {% endif %}
+
+    </div>
+
+    <div id="sidebar-overlay" onclick="toggleSidebar()"></div>
+
+</header>
+
+
+<div id="modal" class="modal">
+    <div class="modal-content">
+        <span class="close" onclick="closeModal()">&times;</span>
+        <div id="form-container"></div>
+    </div>
+</div>
+
+
+<div class="popupmenu" id="popupMenu">
+    <div class="cancel">
+        <a href="#" onclick="hideMenu()"><i class="fa-regular fa-circle-xmark"></i></a>
+    </div>
+    <div class="mainfield">
+        <h1 id="popupTitle">Welcome!</h1>
+        <p>Sign up or log in to continue</p>
+        <button type="submit" class="facebook"><i class="fa-brands fa-facebook"></i> Continue with Facebook</button>
+        <button type="submit" class="google"><i class="fa-brands fa-google"></i> Continue with Google</button>
+        <button type="submit" class="apple"><i class="fa-brands fa-apple"></i> Continue with Apple</button>
+        <p class="or">or</p>
+        <button type="submit" class="login1" id="popupLogin" onclick="hideMenu(),openModal('login')">Log in</button>
+        <button type="submit" class="signup1" id="popupSignup" onclick="hideMenu(),openModal('signup')">Sign
+            up</button>
+        <p>By signing up, you agree to our <a href="#">Terms and Conditions</a> and <a href="#">Privacy Policy</a>.
+        </p>
+    </div>
+</div>
+
+<script>
+    const isAuthenticated = "{{ request.user.is_authenticated|yesno:'true,false' }}" === "true";
+</script>
