@@ -1,0 +1,349 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Smart Daily Suggestions</title>
+    <link rel="icon" href="{% static 'images/nutrify-app-logo-no-text.png' %}" type="image/x-icon" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css"
+        integrity="sha512-..." crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <link rel="stylesheet" href="{% static 'includes/style.css' %}" />
+    <script src="{% static 'includes/script.js' %}"></script>
+
+    <style>
+        .container {
+            max-width: 1200px;
+            margin: 120px auto;
+            padding: 0px 50px;
+        }
+
+        .container h1 {
+            text-align: left;
+            color: #00695c;
+            font-size: 2rem;
+            margin-bottom: 20px;
+        }
+
+        .error-Box {
+            display: none;
+            width: 100%;
+            height: 350px;
+            margin: 30px auto;
+            padding: 50px;
+            background: #ffffff;
+            border: 2px solid red;
+            border-radius: 15px;
+            text-align: center;
+            color: red;
+        }
+
+        .error-Box span {
+            font-size: 2.5rem;
+            font-weight: 700;
+        }
+
+        .error-Box p {
+            margin-top: 30px;
+            font-size: 1.1rem;
+        }
+
+        .suggestions-Box {
+            display: flex;
+            gap: 30px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .meal-card {
+            width: 45%;
+            min-width: 420px;
+            background: rgba(255, 255, 255, 0.25);
+            backdrop-filter: blur(12px);
+            border-radius: 16px;
+            padding: 0;
+            flex-grow: 1;
+            box-shadow: 0px 4px 15px rgba(0, 0, 0, 0.12);
+            overflow: hidden;
+        }
+
+        .meal-header {
+            padding: 20px;
+            font-size: 1.35rem;
+            font-weight: 700;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .meal-icon {
+            background: rgba(255, 255, 255, 0.7);
+            padding: 10px;
+            border-radius: 50%;
+            font-size: 1.2rem;
+            backdrop-filter: blur(4px);
+        }
+
+        .meal-content {
+            display: block !important;
+            padding: 15px 20px;
+        }
+
+        .food-item-card {
+            background: #fafafa;
+            border-radius: 14px;
+            padding: 12px 18px;
+            margin-bottom: 14px;
+            border-left: 5px solid #ff7e91;
+            box-shadow: 0px 3px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .food-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .food-item-card h4 {
+            margin: 0;
+            font-size: 22px;
+            color: #009b89;
+        }
+
+        .food-item-card p {
+            margin: 3px 0 0 0;
+            font-size: 14px;
+            color: #777;
+        }
+
+        .chip {
+            padding: 6px 10px;
+            border-radius: 10px;
+            margin-right: 5px;
+            font-size: 13px;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .kcal {
+            background: #ffe0cc;
+            color: #ff7b00;
+        }
+
+        .protein {
+            background: #d0ffe1;
+            color: #019c5b;
+        }
+
+        .carbs {
+            background: #e6f0ff;
+            color: #005be0;
+        }
+
+        .fat {
+            background: #ffe6f0;
+            color: #ff2e79;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(6px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                margin: 80px auto;
+                padding: 20px 50px;
+            }
+
+            .container h1 {
+                font-size: 1.6rem;
+            }
+
+            .error-Box span {
+                font-size: 2.2rem;
+            }
+
+            .meal-card {
+                width: 100%;
+            }
+
+            .meal-header {
+                padding: 15px 20px;
+                font-size: 23px;
+            }
+
+            .food-item-card h4 {
+                font-size: 20px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                margin: 80px auto 0px auto;
+                padding: 20px;
+            }
+
+            .container h1 {
+                font-size: 1.5rem;
+            }
+
+            .error-Box span {
+                font-size: 1.8rem;
+            }
+
+            .error-Box p {
+                font-size: 0.9rem;
+            }
+
+            .meal-card {
+                min-width: 0px;
+            }
+
+            .meal-header {
+                padding: 12px 20px;
+                font-size: 20px;
+            }
+
+            .meal-content {
+                padding: 10px;
+            }
+
+            .food-item-card {
+                padding: 10px;
+                margin-bottom: 10px;
+            }
+
+            .food-item-card h4 {
+                font-size: 18px;
+            }
+
+            .chip {
+                margin-right: 3px;
+                padding: 5px 6px;
+                font-size: 12px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    {% include 'includes/header.html' %}
+
+    <div class="container">
+        <h1>💡 Smart Meal Suggestions</h1>
+
+        <div id="error-Box" class="error-Box">
+            <span>⚠️ Error ⚠️</span>
+            <p id="error-type"></p>
+        </div>
+
+        <div id="suggestions-Box" class="suggestions-Box">
+
+        </div>
+    </div>
+
+    {% include 'includes/footer.html' %}
+
+    <script>
+
+        fetchSmartSuggestions();
+
+        const mealGradients = {
+            "Breakfast": "linear-gradient(135deg, #ff6269, #FAD0C4)",
+            "Lunch": "linear-gradient(135deg, #33c378, #f0ff77)",
+            "Dinner": "linear-gradient(135deg, #6698ff, #89F7FE)",
+            "Snacks": "linear-gradient(135deg, #7b67ff, #FBC2EB)"
+        };
+
+        const mealIcons = {
+            "Breakfast": "🍳",
+            "Lunch": "🥗",
+            "Dinner": "🍽️",
+            "Snacks": "🍪"
+        };
+
+        async function fetchSmartSuggestions() {
+            const errorBox = document.getElementById("error-Box");
+            const container = document.getElementById("suggestions-Box");
+
+            try {
+                const response = await fetch('/api/smart-suggestions/', {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': getCookie('csrftoken')
+                    }
+                });
+
+                const data = await response.json();
+                container.innerHTML = "";
+
+                if (response.status === 400) {
+                    errorBox.style.display = "block";
+                    document.getElementById("error-type").textContent = data.message;
+                    return;
+                }
+
+                Object.entries(data.meal_suggestions).forEach(([meal, items]) => {
+                    const card = document.createElement("div");
+                    card.className = "meal-card";
+
+                    const header = document.createElement("div");
+                    header.className = "meal-header";
+                    header.innerHTML = `<div class="meal-icon">${mealIcons[meal] || "🍽️"}</div>${meal}`;
+                    header.style.background = mealGradients[meal] || "linear-gradient(135deg, #999, #666)";
+
+                    const content = document.createElement("div");
+                    content.className = "meal-content";
+                    content.style.display = "block";
+
+                    let listHTML = "";
+                    items.forEach(food => {
+                        listHTML += `
+                                <div class="food-item-card">
+                                    <div class="food-left">
+                                        <h4>${food.item}</h4>
+                                        <p><strong>${food.quantity}</strong> serving(s)</p>
+                                    </div>
+                                    <div class="food-right">
+                                        <span class="chip kcal">${food.calories} kcal</span>
+                                        <span class="chip protein">${food.protein}g Protein</span>
+                                        <span class="chip carbs">${food.carbs}g Carbs</span>
+                                        <span class="chip fat">${food.fat}g Fat</span>
+                                    </div>
+                                </div>
+                            `;
+                    });
+
+                    content.innerHTML = listHTML;
+
+                    card.appendChild(header);
+                    card.appendChild(content);
+                    container.appendChild(card);
+                });
+            } catch (error) {
+                errorBox.style.display = "block";
+                document.getElementById("error-type").textContent = "❌ Error occured while fetching suggestions.";
+            }
+        }
+
+    </script>
+    
+</body>
+
+</html>

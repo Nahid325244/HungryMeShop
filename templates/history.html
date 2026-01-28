@@ -1,0 +1,479 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Nutrition History</title>
+    <link rel="icon" href="{% static 'images/nutrify-app-logo-no-text.png' %}" type="image/x-icon" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/choices.js/public/assets/styles/choices.min.css" />
+    <script src="https://cdn.jsdelivr.net/npm/choices.js/public/assets/scripts/choices.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <link rel="stylesheet" href="{% static 'includes/style.css' %}" />
+    <script src="{% static 'includes/script.js' %}"></script>
+
+    <style>
+        .container {
+            max-width: 1250px;
+            margin: 120px auto;
+            padding: 0px 50px;
+        }
+
+        .container h1 {
+            color: #00695c;
+            font-size: 2rem;
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .layout {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            flex-wrap: wrap;
+            width: 100%;
+        }
+
+        .filters {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 20px;
+            width: 100%;
+            background: #f9fbfd;
+            padding: 20px 25px;
+            border-radius: 14px;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
+            border-left: 5px solid #ff00e6;
+            border-right: 5px solid #ff00e6;
+            transition: all 0.3s ease-in-out;
+        }
+
+        .filters:hover {
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            min-width: 150px;
+        }
+
+        .filters label {
+            font-weight: 600;
+            color: #1a3c8c;
+            font-size: 0.9rem;
+        }
+
+        .filters input,
+        .filters select {
+            padding: 8px 10px;
+            border-radius: 8px;
+            border: 1px solid #cfd8e3;
+            font-size: 0.9rem;
+            transition: 0.2s;
+            background-color: #fff;
+            min-width: 150px;
+        }
+
+        .filters input:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 4px rgba(59, 130, 246, 0.3);
+            outline: none;
+        }
+
+        #filter-btn {
+            background: linear-gradient(90deg, #3b82f6, #10b981);
+            color: #fff;
+            font-weight: 600;
+            border: none;
+            border-radius: 10px;
+            padding: 10px 22px;
+            cursor: pointer;
+            transition: all 0.3s ease-in-out;
+            font-size: 0.95rem;
+            letter-spacing: 0.5px;
+            box-shadow: 0 4px 8px rgba(59, 130, 246, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #filter-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 14px rgba(16, 185, 129, 0.4);
+        }
+
+        .choices-clean {
+            min-width: 200px;
+        }
+
+        .choices-inner-clean {
+            background-color: #ffffff !important;
+            border: 1px solid #cfd8e3 !important;
+            border-radius: 8px !important;
+            padding: 6px 8px !important;
+            transition: all 0.2s ease-in-out;
+        }
+
+        .choices-item-clean {
+            background: linear-gradient(90deg, #3b82f6, #10b981) !important;
+            color: #fff !important;
+            border-radius: 6px !important;
+            padding: 4px 10px !important;
+            margin: 3px !important;
+            font-weight: 500;
+            font-size: 0.85rem;
+        }
+
+        .choices-item-clean.is-highlighted {
+            background: linear-gradient(90deg, #2563eb, #059669) !important;
+        }
+
+        .table-container {
+            width: 100%;
+            max-height: 700px;
+            background: #ffffff;
+            border-radius: 15px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+
+        th,
+        td {
+            padding: 12px 10px;
+            border-bottom: 1px solid #999898;
+            border-right: 2px solid #a0a0a0;
+            text-align: center;
+        }
+
+        thead tr {
+            position: sticky;
+            top: 0;
+            background: linear-gradient(135deg, #3498db, #1abc9c);
+            color: white;
+            z-index: 2;
+            text-align: left;
+            padding: 10px;
+        }
+
+        thead tr:hover {
+            background: linear-gradient(135deg, #1abc9c, #3498db);
+        }
+
+        tr:hover {
+            color: red;
+            background-color: #eef8fa;
+        }
+
+        .no-data {
+            text-align: center;
+            font-weight: 600;
+            color: #c0392b;
+            margin: 20px 0;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px 50px;
+                margin: 80px auto;
+            }
+
+            .container h1 {
+                font-size: 1.6rem;
+            }
+
+            th,
+            td {
+                padding: 6px 10px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 20px;
+                margin: 80px auto 30px auto;
+            }
+
+            .container h1 {
+                font-size: 1.5rem;
+            }
+
+            .filter-group {
+                gap: 10px;
+                min-width: 100%;
+                align-items: center;
+                flex-wrap: nowrap;
+                flex-direction: row;
+                justify-content: space-between;
+            }
+
+            .filters input,
+            .filters select {
+                padding: 8px 10px;
+                width: 200px;
+            }
+
+            .table-container {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    {% include 'includes/header.html' %}
+
+    <div class="container">
+        <h1>📜 Meal Logs History</h1>
+
+        <div class="layout">
+            <div class="filters">
+                <div class="filter-group">
+                    <label for="meal-type">Meal Type</label>
+                    <select id="meal-type" multiple></select>
+                </div>
+
+                <div class="filter-group">
+                    <label for="min-cal">Min Cal</label>
+                    <input type="number" id="min-cal" min="0" value="0" />
+                </div>
+
+                <div class="filter-group">
+                    <label for="max-cal">Max Cal</label>
+                    <input type="number" id="max-cal" min="0" value="10000" />
+                </div>
+
+                <div class="filter-group">
+                    <label for="date-picker">Date</label>
+                    <input type="date" id="date-picker" />
+                </div>
+
+                <button id="filter-btn">🔍 Apply</button>
+            </div>
+
+            <div class="table-container">
+                <table id="logs-table">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Meal Type</th>
+                            <th>Food Item</th>
+                            <th>Calories</th>
+                            <th>Protein (g)</th>
+                            <th>Carbs (g)</th>
+                            <th>Fat (g)</th>
+                            <th>Fiber (g)</th>
+                            <th>Sugear (g)</th>
+                            <th>Sodium (mg)</th>
+                            <th>Cholesterol (mg)</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+                <p class="no-data" id="no-data-msg" style="display: none">
+                    No meals logs found.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    {% include 'includes/footer.html' %}
+
+    <script>
+        let foodLogs = [];
+        document.getElementById("date-picker").value = "";
+        document
+            .getElementById("filter-btn")
+            .addEventListener("click", applyFilters);
+
+        fetchFoodLogsHistory();
+
+        async function fetchFoodLogsHistory() {
+            try {
+                const response = await fetch("/api/food-logs-history/", {
+                    headers: {
+                        "Content-Type": "application/json",
+                        "X-CSRFToken": getCookie("csrftoken"),
+                    },
+                });
+
+                if (response.status === 200) {
+                    foodLogs = await response.json();
+                    if (foodLogs.length === 0) {
+                        document.getElementById("no-data-msg").style.display = "block";
+                        document.getElementById("logs-table").style.display = "none";
+                    } else {
+                        document.getElementById("no-data-msg").style.display = "none";
+                        document.getElementById("logs-table").style.display = "table";
+                        populateMealTypes();
+                        applyFilters();
+                    }
+                } else {
+                    Swal.fire(
+                        "Error",
+                        "Could not load food logs. Please try again.",
+                        "warning"
+                    );
+                }
+            } catch (error) {
+                Swal.fire("Error", "Failed to load food logs.", "error");
+            }
+        }
+
+        function populateMealTypes() {
+            const mealTypeSelect = document.getElementById("meal-type");
+            const uniqueTypes = [...new Set(foodLogs.map((log) => log.meal_type))];
+            mealTypeSelect.innerHTML = "";
+            uniqueTypes.forEach((type) => {
+                const option = document.createElement("option");
+                option.value = type;
+                option.textContent = type;
+                option.selected = true;
+                mealTypeSelect.appendChild(option);
+            });
+            new Choices(mealTypeSelect, { removeItemButton: true });
+        }
+
+        // function applyFilters() {
+        //     const mealTypeSelect = document.getElementById('meal-type');
+        //     const selectedMealTypes = Array.from(mealTypeSelect.selectedOptions).map(opt => opt.value);
+
+        //     const minCal = Number(document.getElementById('min-cal').value);
+        //     const maxCal = Number(document.getElementById('max-cal').value);
+        //     const selectedDate = document.getElementById('date-picker').value;
+
+        //     const filtered = foodLogs.filter(log =>
+        //         selectedMealTypes.includes(log.meal_type) &&
+        //         log.calories >= minCal &&
+        //         log.calories <= maxCal &&
+        //         (selectedDate === "" || log.date === selectedDate)
+        //     );
+
+        //     const tbody = document.querySelector('#logs-table tbody');
+        //     tbody.innerHTML = "";
+
+        //     if (filtered.length === 0) {
+        //         document.getElementById('no-data-msg').style.display = 'block';
+        //         document.getElementById('logs-table').style.display = 'none';
+        //     } else {
+        //         document.getElementById('no-data-msg').style.display = 'none';
+        //         document.getElementById('logs-table').style.display = 'table';
+        //         filtered.forEach(log => {
+        //             const tr = document.createElement('tr');
+        //             tr.innerHTML = `
+        //         <td>${log.date}</td>
+        //         <td>${log.meal_type}</td>
+        //         <td>${log.food_item}</td>
+        //         <td>${log.calories}</td>
+        //         <td>${log.protein}</td>
+        //         <td>${log.carbs}</td>
+        //         <td>${log.fat}</td>
+        //         <td>${log.fiber}</td>
+        //         <td>${log.sugars}</td>
+        //         <td>${log.sodium}</td>
+        //         <td>${log.cholesterol}</td>
+        //     `;
+        //             tbody.appendChild(tr);
+        //         });
+        //     }
+        // }
+
+        function applyFilters() {
+            const mealTypeSelect = document.getElementById("meal-type");
+            const selectedMealTypes = Array.from(
+                mealTypeSelect.selectedOptions
+            ).map((opt) => opt.value);
+
+            const minCal = Number(document.getElementById("min-cal").value);
+            const maxCal = Number(document.getElementById("max-cal").value);
+            const selectedDate = document.getElementById("date-picker").value;
+
+            const filtered = foodLogs.filter(
+                (log) =>
+                    selectedMealTypes.includes(log.meal_type) &&
+                    log.calories >= minCal &&
+                    log.calories <= maxCal &&
+                    (selectedDate === "" || log.date === selectedDate)
+            );
+
+            const tbody = document.querySelector("#logs-table tbody");
+            tbody.innerHTML = "";
+
+            if (filtered.length === 0) {
+                document.getElementById("no-data-msg").style.display = "block";
+                document.getElementById("logs-table").style.display = "none";
+                return;
+            }
+
+            document.getElementById("no-data-msg").style.display = "none";
+            document.getElementById("logs-table").style.display = "table";
+
+            const groupedData = {};
+
+            filtered.forEach((log) => {
+                if (!groupedData[log.date]) groupedData[log.date] = {};
+                if (!groupedData[log.date][log.meal_type])
+                    groupedData[log.date][log.meal_type] = [];
+                groupedData[log.date][log.meal_type].push(log);
+            });
+
+            Object.keys(groupedData).forEach((date) => {
+                const mealTypes = groupedData[date];
+                const dateRowSpan = Object.values(mealTypes).reduce(
+                    (sum, meals) => sum + meals.length,
+                    0
+                );
+
+                let firstDateRow = true;
+
+                Object.keys(mealTypes).forEach((mealType) => {
+                    const meals = mealTypes[mealType];
+                    let firstMealRow = true;
+
+                    meals.forEach((log) => {
+                        const tr = document.createElement("tr");
+
+                        if (firstDateRow) {
+                            tr.innerHTML += `<td rowspan="${dateRowSpan}" style="vertical-align: middle; font-weight: bold;">${date}</td>`;
+                            firstDateRow = false;
+                        }
+
+                        if (firstMealRow) {
+                            tr.innerHTML += `<td rowspan="${meals.length}" style="vertical-align: middle; font-weight: bold;">${mealType}</td>`;
+                            firstMealRow = false;
+                        }
+
+                        tr.innerHTML += `
+                                <td>${log.food_item}</td>
+                                <td>${log.calories}</td>
+                                <td>${log.protein}</td>
+                                <td>${log.carbs}</td>
+                                <td>${log.fat}</td>
+                                <td>${log.fiber}</td>
+                                <td>${log.sugars}</td>
+                                <td>${log.sodium}</td>
+                                <td>${log.cholesterol}</td>
+                                `;
+
+                        tbody.appendChild(tr);
+                    });
+                });
+            });
+        }
+    </script>
+</body>
+
+</html>

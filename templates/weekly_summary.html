@@ -1,0 +1,338 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weekly Diet Summary</title>
+    <link rel="icon" href="{% static 'images/nutrify-app-logo-no-text.png' %}" type="image/x-icon">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/choices.js/public/assets/styles/choices.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/choices.js/public/assets/scripts/choices.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <link rel="stylesheet" href="{% static 'includes/style.css' %}">
+    <script src="{% static 'includes/script.js' %}"></script>
+
+    <style>
+        .container {
+            max-width: 1200px;
+            margin: 120px auto;
+            padding: 0px 50px;
+            text-align: center;
+        }
+
+        .container h1 {
+            text-align: left;
+            color: #00695c;
+            font-size: 2rem;
+            margin-bottom: 20px;
+        }
+
+        #metrics-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: stretch;
+            gap: 20px;
+            width: 100%;
+            box-sizing: border-box;
+            margin: 0px auto 50px auto;
+        }
+
+        .metric-card {
+            flex: 1 1 calc(25% - 20px);
+            min-width: 200px;
+            background: linear-gradient(135deg, #74b9ff, #a29bfe);
+            color: #000000;
+            border-radius: 15px;
+            padding: 25px 20px;
+            text-align: center;
+            box-shadow: 0 8px 18px rgba(0, 0, 0, 0.12);
+            transition: all 0.3s ease;
+            transform: translateY(0);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .metric-card h2 {
+            font-size: 1.9rem;
+            margin: 0;
+            font-weight: 700;
+        }
+
+        .metric-card p {
+            margin-top: 10px;
+            font-size: 1.2rem;
+            font-weight: 500;
+            color: #000000;
+        }
+
+        .metric-card:hover {
+            transform: translateY(-8px) scale(1.03);
+            box-shadow: 0 12px 25px rgba(0, 0, 0, 0.18);
+        }
+
+        .metric-card::after {
+            content: "";
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.15) 0%, transparent 70%);
+            transform: rotate(45deg);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .metric-card:hover::after {
+            opacity: 1;
+        }
+
+        .chart-container {
+            background: linear-gradient(145deg, #ffffff, #d6f6fc);
+            border-radius: 18px;
+            padding: 30px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.12);
+            border-top: 5px solid rgb(255, 78, 137);
+        }
+
+        .chart-container h2 {
+            margin-bottom: 30px;
+        }
+
+        canvas {
+            width: 100% !important;
+            height: 500px !important;
+        }
+
+        .error-msg {
+            color: #c0392b;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        #data-error {
+            width: 100%;
+            height: 250px;
+            color: red;
+            font-size: 1.5rem;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .line-calories {
+            border-color: #e67e22;
+            background-color: #e67e2244;
+        }
+
+        .line-protein {
+            border-color: #27ae60;
+            background-color: #27ae6044;
+        }
+
+        .line-carbs {
+            border-color: #2980b9;
+            background-color: #2980b944;
+        }
+
+        .line-fat {
+            border-color: #c0392b;
+            background-color: #c0392b44;
+        }
+
+        @media (max-width: 1024px) {
+            .metric-card {
+                flex: 1 1 calc(33.33% - 20px);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                margin: 80px auto;
+                padding: 20px 50px;
+            }
+
+            .container h1 {
+                font-size: 1.6rem;
+            }
+
+            .metric-card {
+                flex: 1 1 calc(50% - 20px);
+            }
+
+            .metric-card h2 {
+                font-size: 1.3rem;
+            }
+
+            .metric-card p {
+                font-size: 0.9rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                margin: 80px auto 0px auto;
+                padding: 20px;
+            }
+
+            .container h1 {
+                font-size: 1.5rem;
+            }
+
+            #metrics-container {
+                gap: 15px;
+                margin: 30px auto;
+            }
+
+            .metric-card {
+                min-width: 150px;
+                padding: 25px 20px;
+            }
+
+            .metric-card:hover {
+                transform: none;
+                box-shadow: none;
+            }
+
+            .metric-card h2 {
+                font-weight: 800;
+            }
+
+            .metric-card p {
+                font-weight: 700;
+            }
+
+            .chart-container {
+                padding: 20px;
+                margin-bottom: 30px;
+            }
+
+            .chart-container h2 {
+                font-size: 1.2rem;
+                margin-bottom: 30px;
+            }
+
+            canvas {
+                height: 250px !important;
+            }
+
+        }
+    </style>
+</head>
+
+<body>
+
+    {% include 'includes/header.html' %}
+
+    <div class="container">
+        <h1>📊 Weekly Intake Summary</h1>
+
+        <div id="metrics-container" class="metrics-flex"></div>
+
+        <div class="chart-container">
+            <h2>📈 Daily Nutrient Trends <br>(Last 7 Days)</h2>
+            <p id="data-error"></p>
+            <canvas id="lineChart"></canvas>
+        </div>
+    </div>
+
+    {% include 'includes/footer.html' %}
+
+    <script>
+
+        fetchWeeklySummary();
+
+        async function fetchWeeklySummary() {
+            try {
+                const response = await fetch('/api/weekly-summary/', {
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': getCookie('csrftoken')
+                    }
+                });
+
+                if (response.status === 200) {
+                    const data = await response.json();
+                    renderMetrics(data.summary);
+                    renderChart(data.summary.daily_breakdown);
+                    document.getElementById('data-error').style.display = "none";
+                } else if (response.status === 404) {
+                    const err = await response.json();
+
+                    document.getElementById('metrics-container').style.display = "none";
+                    document.getElementById('lineChart').style.display = "none";
+
+                    document.getElementById('data-error').textContent = err.message;
+                    Swal.fire({ icon: 'warning', title: 'No Data', text: err.message });
+                }
+            } catch (error) {
+                document.getElementById('metrics-container').innerHTML =
+                    `<p class="error-msg">⚠️ Failed to load weekly summary.</p>`;
+            }
+        }
+
+        function renderMetrics(data) {
+            const container = document.getElementById('metrics-container');
+            container.innerHTML = "";
+
+            const metrics = [
+                { label: "🔥 Calories (kcal)", value: data.total_calories, color: "#ff6b6b" },
+                { label: "💪 Protein (g)", value: data.total_protein, color: "#4ecdc4" },
+                { label: "🍞 Carbohydrates (g)", value: data.total_carbs, color: "#45b7d1" },
+                { label: "🥑 Fat (g)", value: data.total_fat, color: "#feca57" },
+                { label: "🌿 Fiber (g)", value: data.total_fiber, color: "#1dd1a1" },
+                { label: "🍭 Sugars (g)", value: data.total_sugars, color: "#ff9ff3" },
+                { label: "🧂 Sodium (mg)", value: data.total_sodium, color: "#54a0ff" },
+                { label: "🫀 Cholesterol (mg)", value: data.total_cholesterol, color: "#ff6b81" }
+            ];
+
+            metrics.forEach(metric => {
+                const card = document.createElement('div');
+                card.className = "metric-card";
+                card.style.background = `linear-gradient(135deg, ${metric.color}33, ${metric.color}aa)`;
+                card.innerHTML = `
+                        <div class="metric-content">
+                            <h2>${Math.round(metric.value * 100) / 100}</h2>
+                            <p>${metric.label}</p>
+                        </div>
+                        `;
+                container.appendChild(card);
+            });
+        }
+
+        function renderChart(dailyData) {
+            const labels = Object.keys(dailyData);
+            const nutrients = ["calories", "protein", "carbs", "fat"];
+            const colors = { calories: "#26a69a", protein: "#43a047", carbs: "#ffb300", fat: "#e53935" };
+
+            const datasets = nutrients.map(nutrient => ({
+                label: nutrient.charAt(0).toUpperCase() + nutrient.slice(1),
+                data: labels.map(date => dailyData[date][nutrient]),
+                borderColor: colors[nutrient],
+                backgroundColor: colors[nutrient] + "44",
+                tension: 0.4,
+                fill: true,
+                pointRadius: 5
+            }));
+
+            const ctx = document.getElementById('lineChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'line',
+                data: { labels, datasets },
+                options: {
+                    responsive: true,
+                    plugins: { legend: { position: 'top' } },
+                    scales: { y: { beginAtZero: true } }
+                }
+            });
+        }
+
+    </script>
+
+</body>
+
+</html>

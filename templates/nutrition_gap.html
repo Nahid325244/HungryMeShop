@@ -1,0 +1,385 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nutrition Gap Analysis</title>
+    <link rel="icon" href="{% static 'images/nutrify-app-logo-no-text.png' %}" type="image/x-icon">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/choices.js/public/assets/styles/choices.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/choices.js/public/assets/scripts/choices.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <link rel="stylesheet" href="{% static 'includes/style.css' %}">
+    <script src="{% static 'includes/script.js' %}"></script>
+
+    <style>
+        .main-content {
+            max-width: 1200px;
+            margin: 120px auto;
+            padding: 0px 50px;
+        }
+
+        .section-title {
+            color: #00695c;
+            font-size: 2rem;
+            margin-bottom: 20px;
+            animation: fadeInDown 0.8s ease forwards;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 20px;
+        }
+
+        .nutrient-card {
+            background: linear-gradient(145deg, #ffffff, #e0f2f1);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+            transition: transform 0.4s ease, box-shadow 0.4s ease;
+            opacity: 0;
+            animation: fadeInUp 0.8s forwards;
+        }
+
+        .nutrient-card:hover {
+            transform: translateY(-8px) scale(1.03);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.18);
+        }
+
+        .status-low {
+            border-left: 6px solid #ff831d;
+        }
+
+        .status-ok {
+            border-left: 6px solid #43a047;
+        }
+
+        .status-high {
+            border-left: 6px solid #ff2d29;
+        }
+
+        .hidden {
+            display: none;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            margin: 50px auto;
+            line-height: 1.6;
+            transition: all 0.3s ease;
+            border-top: 5px solid green;
+            border-left: 5px solid green;
+        }
+
+        #msgdiv {
+            width: 100%;
+            height: 350px;
+            padding: 30px;
+            background: #ffffff;
+            border-radius: 10px;
+            border-left: 5px solid red;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .type {
+            color: #d32f2f;
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin-bottom: 20px;
+        }
+
+        .error-message {
+            color: #d32f2f;
+            font-size: 1.0rem;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            0% {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInDown {
+            0% {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            0% {
+                opacity: 0;
+            }
+
+            100% {
+                opacity: 1;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                margin: 80px auto 0px auto;
+                padding: 20px 50px;
+            }
+
+            .section-title {
+                font-size: 1.6rem;
+            }
+
+            .sub-title {
+                font-size: 1.2rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .main-content {
+                padding: 20px;
+            }
+
+            .section-title {
+                font-size: 1.5rem;
+            }
+
+            #nutrient-gap {
+                font-size: 0.9rem;
+            }
+
+            .nutrient-card {
+                padding: 10px 20px;
+            }
+
+            #msgdiv {
+                height: 150px;
+                padding: 30px;
+            }
+
+            .type {
+                font-size: 1.5rem;
+            }
+
+            .error-message {
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    {% include 'includes/header.html' %}
+
+    <main class="main-content">
+        <section class="card-section">
+            <h2 class="section-title">📊 Nutrient Gap Analysis</h2>
+            <div id="nutrient-gap" class="grid"></div>
+
+            <div id="smart-suggestion" class="hidden"></div>
+
+            <div id="msgdiv">
+                <span class="type">⚠️ Error ⚠️</span>
+                <p id="error-message" class="error-message"></p>
+            </div>
+        </section>
+    </main>
+
+    {% include 'includes/footer.html' %}
+
+    <script>
+
+        async function loadNutrientGap() {
+            const messageDiv = document.getElementById('msgdiv');
+            const error_message = document.getElementById('error-message');
+
+            try {
+                const response = await fetch('/api/nutrient-gap/', {
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': getCookie('csrftoken'),
+                    }
+                });
+
+                if (response.status === 200) {
+                    messageDiv.style.display = 'none';
+                    const data = await response.json();
+                    renderNutrientCards(data);
+                    generateSmartSuggestion(data);
+                }
+                else if (response.status === 400) {
+                    const data = await response.json();
+                    error_message.textContent = data.error;
+                }
+                else if (response.status === 404) {
+                    const data = await response.json();
+                    error_message.textContent = data.message;
+                }
+            } catch (error) {
+                error_message.textContent = "⚠️ Unable to load nutrient analysis.";
+            }
+        }
+
+        function renderNutrientCards(data) {
+            const container = document.getElementById("nutrient-gap");
+            container.innerHTML = "";
+
+            Object.entries(data).forEach(([nutrient, details]) => {
+                const nutrientUnits = {
+                    calories: "kcal",
+                    protein: "g",
+                    carbs: "g",
+                    fat: "g",
+                    fiber: "g",
+                    sugars: "g",
+                    sodium: "mg",
+                    cholesterol: "mg"
+                };
+
+                const unit = nutrientUnits[nutrient.toLowerCase()] || "";
+
+                let statusClass = "status-ok";
+                let emoji = "🟢";
+                if (details.status === "Low") { statusClass = "status-low"; emoji = "🟠"; }
+                if (details.status === "High") { statusClass = "status-high"; emoji = "🔴"; }
+
+                const card = document.createElement("div");
+                card.className = `nutrient-card ${statusClass}`;
+                card.innerHTML = `
+                    <h3>${emoji} ${nutrient.toUpperCase()}</h3><br>
+                    <p>Consumed: <strong>${details.consumed} ${unit}</strong></p>
+                    <p>Recommended: <strong>${details.recommended} ${unit}</strong></p>
+                    <p>Gap: <strong>${details.gap} ${unit}</strong> (Status: <strong>${details.status}</strong>)</p>
+                    `;
+                container.appendChild(card);
+            });
+
+        }
+
+        function generateSmartSuggestion(data) {
+            let low = [];
+            let high = [];
+
+            Object.entries(data).forEach(([nutrient, details]) => {
+                if (details.status === "Low") low.push(nutrient);
+                else if (details.status === "High") high.push(nutrient);
+            });
+
+            const suggestionBox = document.getElementById("smart-suggestion");
+            suggestionBox.style.display = "block";
+            suggestionBox.innerHTML = "";
+
+            if (low.length === 0 && high.length === 0) {
+                suggestionBox.innerHTML = `
+            <h2 style="color: #2e7d32;">✅ Perfectly Balanced!</h2>
+            <p style="font-size: 16px;">Your nutrition looks perfectly balanced today! Keep it up 🌱</p>
+        `;
+                suggestionBox.style.background = "linear-gradient(135deg, #e0f7fa, #e8f5e9)";
+                suggestionBox.style.color = "#004d40";
+            } else {
+                suggestionBox.style.background = "linear-gradient(135deg, #e1f5fe, #fff3e0)";
+                suggestionBox.style.padding = "20px";
+                suggestionBox.style.borderRadius = "15px";
+                suggestionBox.style.boxShadow = "0 6px 18px rgba(0,0,0,0.12)";
+
+                const title = document.createElement("h2");
+                title.innerHTML = "🧠 Smart Nutrition Suggestions";
+                title.style.fontSize = "1.3rem";
+                title.style.color = "#1565c0";
+                title.style.marginBottom = "20px";
+                suggestionBox.appendChild(title);
+
+                if (low.length > 0) {
+                    const lowContainer = document.createElement("div");
+                    lowContainer.style.background = "#ffebee";
+                    lowContainer.style.padding = "10px";
+                    lowContainer.style.borderRadius = "10px";
+                    lowContainer.style.marginBottom = "10px";
+
+                    const lowTitle = document.createElement("h4");
+                    lowTitle.innerHTML = "⚠️ Low Nutrients";
+                    lowTitle.style.color = "#c62828";
+                    lowContainer.appendChild(lowTitle);
+
+                    const lowList = document.createElement("div");
+                    lowList.innerHTML = suggestFoods(low);
+                    lowContainer.appendChild(lowList);
+
+                    suggestionBox.appendChild(lowContainer);
+                }
+
+                if (high.length > 0) {
+                    const highContainer = document.createElement("div");
+                    highContainer.style.background = "#fff8e1";
+                    highContainer.style.padding = "10px";
+                    highContainer.style.borderRadius = "10px";
+
+                    const highTitle = document.createElement("h4");
+                    highTitle.innerHTML = "🚫 High Nutrients";
+                    highTitle.style.color = "#ef6c00";
+                    highContainer.appendChild(highTitle);
+
+                    const highList = document.createElement("p");
+                    highList.innerHTML = `You have high intake of <b>${high.join(", ")}</b>. Try to reduce processed or fatty foods.`;
+                    highContainer.appendChild(highList);
+
+                    suggestionBox.appendChild(highContainer);
+                }
+            }
+        }
+
+        function suggestFoods(nutrients) {
+            const foodSuggestions = {
+                calories: "nuts, seeds, avocado, whole grains, olive oil, fatty fish, eggs, dairy products",
+                protein: "chicken breast, tofu, eggs, lentils",
+                carbs: "brown rice, quinoa, oats, fruits",
+                fat: "avocado, olive oil, nuts, seeds",
+                fiber: "whole grains, vegetables, apples",
+                sugars: "fruits, natural sweeteners in moderation",
+                sodium: "reduce salt and avoid packaged foods",
+                cholesterol: "milk, cheese, yogurt"
+            };
+
+            let suggestionsHTML = "";
+            nutrients.forEach(nutrient => {
+                const foods = foodSuggestions[nutrient.toLowerCase()] || "balanced foods";
+                suggestionsHTML += `<p>🍚 <b>${nutrient}</b>: Try ${foods}.</p>`;
+            });
+            return suggestionsHTML;
+        }
+
+        document.addEventListener("DOMContentLoaded", loadNutrientGap);
+
+    </script>
+
+</body>
+
+</html>

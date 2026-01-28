@@ -1,0 +1,571 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Log Daily Meals</title>
+    <link rel="icon" href="{% static 'images/nutrify-app-logo-no-text.png' %}" type="image/x-icon" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/choices.js/public/assets/styles/choices.min.css" />
+    <script src="https://cdn.jsdelivr.net/npm/choices.js/public/assets/scripts/choices.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <link rel="stylesheet" href="{% static 'includes/style.css' %}">
+    <script src="{% static 'includes/script.js' %}"></script>
+
+    <style>
+        .container {
+            display: flex;
+            justify-content: space-evenly;
+            align-items: flex-start;
+            max-width: 1200px;
+            margin: 120px auto;
+            padding: 0px 50px;
+            animation: fadeIn 0.6s ease-in;
+        }
+
+        .foodLog,
+        .alternaives {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+            align-items: center;
+            width: 45%;
+        }
+
+        .logform {
+            background: #fff;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            padding: 30px;
+            width: 100%;
+            animation: fadeIn 0.6s ease-in;
+        }
+
+        .suggestionBox {
+            background: linear-gradient(135deg, #e0ffe8 0%, #f8fff8 100%);
+            border-left: 6px solid #43a047;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+            border-radius: 20px;
+            padding: 20px;
+            width: 100%;
+            transition: all 0.3s ease;
+        }
+
+        .card {
+            width: 100%;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+            transition: transform 0.3s ease;
+            border-top: 5px solid rgb(0, 72, 167);
+            border-left: 5px solid rgb(0, 72, 167);
+            background: linear-gradient(135deg, #ffffff, #dfedfb);
+        }
+
+        .logform h1 {
+            font-size: 2rem;
+            margin-bottom: 30px;
+            text-align: center;
+            color: #111827;
+        }
+
+        label {
+            display: block;
+            margin-top: 15px;
+            margin-bottom: 6px;
+            font-weight: 600;
+            color: #374151;
+        }
+
+        select {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+            background-color: #fafafa;
+            transition: 0.2s;
+            font-size: 1rem;
+            color: #555;
+        }
+
+        select option[disabled] {
+            color: #999;
+        }
+
+
+        select,
+        input[type="number"] {
+            width: 100%;
+            padding: 12px 15px;
+            border-radius: 12px;
+            border: 1px solid #d1d5db;
+            background-color: #f9fafb;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        select:focus,
+        input:focus {
+            outline: none;
+            border-color: #ff00fb;
+            box-shadow: 0 0 5px rgba(59, 130, 246, 0.3);
+            background-color: #fff;
+        }
+
+        select[multiple] {
+            height: 120px;
+            overflow-y: auto;
+        }
+
+        button#logMealBtn {
+            background: linear-gradient(90deg, #3b82f6, #06b6d4);
+            color: #fff;
+            border: none;
+            border-radius: 12px;
+            padding: 12px;
+            font-size: 1.1rem;
+            margin-top: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        button#logMealBtn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(59, 130, 246, 0.3);
+        }
+
+        .suggestionBox h3 {
+            color: #2e7d32;
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        #alt-suggestions ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        #alt-suggestions li {
+            background: #ffffff;
+            border-radius: 8px;
+            padding: 10px 14px;
+            margin-bottom: 10px;
+            font-size: 0.95rem;
+            display: flex;
+            justify-content: flex-start;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        #alt-suggestions li b {
+            color: #1b5e20;
+            font-weight: 600;
+        }
+
+        #alt-suggestions li::before {
+            content: "✅";
+            margin-right: 5px;
+            color: #43a047;
+        }
+
+        #alt-suggestions li span {
+            color: #2e7d32;
+            font-weight: 500;
+        }
+
+
+        .card h2 {
+            color: #388e3c;
+            margin-bottom: 15px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            margin-bottom: 15px;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #43a047, #66bb6a);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background 0.3s ease, transform 0.2s ease;
+        }
+
+        .btn:hover {
+            background: linear-gradient(135deg, #388e3c, #43a047);
+            transform: translateY(-2px);
+        }
+
+        .result-box {
+            margin-top: 15px;
+            padding: 15px;
+            border-radius: 10px;
+            background-color: #f1f8e9;
+            border-left: 5px solid #81c784;
+            font-size: 1rem;
+            line-height: 1.6;
+        }
+
+        .result-box h3 {
+            color: #2563eb;
+        }
+
+        .result-box .highlight {
+            color: #10b981;
+            font-weight: bold;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                width: 100%;
+                margin: 100px auto;
+                padding: 0px 100px;
+                gap: 30px;
+                flex-direction: column;
+            }
+
+            .foodLog,
+            .alternaives {
+                width: 100%;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 0px 20px;
+            }
+
+            .logform h1 {
+                font-size: 1.8rem;
+            }
+
+            label {
+                margin-top: 15px;
+                margin-bottom: 6px;
+                font-weight: 600;
+                font-size: 14px;
+            }
+
+            select,
+            input[type="number"] {
+                padding: 10px 15px;
+                font-size: 0.9rem;
+            }
+
+            .choices {
+                margin-bottom: 15px;
+            }
+
+            h1 {
+                font-size: 1.6rem;
+            }
+
+            .suggestionBox h3 {
+                font-size: 1.0rem;
+            }
+
+            #alt-suggestions li {
+                font-size: 0.85rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    {% include 'includes/header.html' %}
+
+    <div class="container">
+        <div class="foodLog">
+            <div class="logform">
+                <h1>🍽️ Log Your Meal</h1>
+
+                <label for="foodItems">Food Items:</label>
+                <select id="foodItems" multiple>
+                    <option value="" disabled>Select Food Item(s)</option>
+                </select>
+
+                <label for="mealType">Meal Type:</label>
+                <select id="mealType">
+                    <option value="" disabled selected>Select Meal Type</option>
+                    <option value="Breakfast">Breakfast</option>
+                    <option value="Lunch">Lunch</option>
+                    <option value="Dinner">Dinner</option>
+                    <option value="Snack">Snack</option>
+                </select>
+
+                <label for="waterIntake">Water Intake (ml):</label>
+                <input type="number" id="waterIntake" value="250" min="0" max="2000" />
+
+                <button id="logMealBtn" onclick="logMeal()"><i class="fas fa-utensils"></i>&nbsp; Log Meal</button>
+            </div>
+
+            <div class="suggestionBox" id="alt-suggestionsBox">
+                <h3>🔄 Smart Alternatives Of Your Last Log</h3>
+                <div id="alt-suggestions"></div>
+            </div>
+        </div>
+
+        <div class="alternaives">
+            <section class="card">
+                <h2>🥦 Alternative Foods Recommendation</h2>
+                <div class="input-group">
+                    <label for="foodSelect">Choose a Food Item</label>
+                    <select id="foodSelect">
+                        <option value="">-- Select a food item --</option>
+                    </select>
+                </div>
+                <button id="recommendBtn" class="btn">🔍 Recommend Alternatives</button>
+                <div id="recommendations" class="result-box"></div>
+            </section>
+
+            <section class="card">
+                <h2>🍎 Smart Food Health Classifier</h2>
+                <div class="input-group">
+                    <label for="foodClassify">Choose a Food Item</label>
+                    <select id="foodClassify">
+                        <option value="">-- Select a food item --</option>
+                    </select>
+                </div>
+                <button id="classifyBtn" class="btn">⚡ Classify Food</button>
+                <div id="classification" class="result-box"></div>
+            </section>
+        </div>
+    </div>
+
+    {% include 'includes/footer.html' %}
+
+    <script>
+
+        document.addEventListener("DOMContentLoaded", async () => {
+            const foodItems = document.getElementById("foodItems");
+            const res = await fetch("/api/food-items/");
+            const data = await res.json();
+
+            foodItems.innerHTML = '<option value="" disabled>Select Food Item(s)</option>';
+            data.food_items.forEach(item => {
+                const option = document.createElement("option");
+                option.value = item;
+                option.textContent = item;
+                foodItems.appendChild(option);
+            });
+
+            new Choices(foodItems, {
+                removeItemButton: true,
+                searchEnabled: true,
+                placeholder: true,
+                placeholderValue: "Select Food Item"
+            });
+
+
+
+            const foodSelect = document.getElementById("foodSelect");
+            const foodClassify = document.getElementById("foodClassify");
+
+            [foodSelect, foodClassify].forEach(select => {
+                select.innerHTML = '<option value="">-- Select a food item --</option>';
+                data.food_items.forEach(item => {
+                    const option = document.createElement("option");
+                    option.value = item;
+                    option.textContent = item;
+                    select.appendChild(option);
+                });
+            });
+
+            [foodSelect, foodClassify].forEach(select => {
+                new Choices(select, {
+                    removeItemButton: false,
+                    searchEnabled: true,
+                    placeholder: true,
+                    placeholderValue: "Select a food item"
+                });
+            });
+        });
+
+        async function logMeal() {
+            const foodItems = Array.from(document.getElementById("foodItems").selectedOptions)
+                .map(opt => opt.value);
+            const mealType = document.getElementById("mealType").value;
+            const waterIntake = parseInt(document.getElementById("waterIntake").value) || 0;
+
+            if (!foodItems.length || !mealType) {
+                Swal.fire({
+                    icon: "warning",
+                    title: "Missing Information",
+                    text: "Please select at least one food item and meal type.",
+                    confirmButtonColor: "#4a90e2"
+                });
+                return;
+            }
+
+            try {
+                const response = await fetch("/api/log-meal/", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "X-CSRFToken": getCookie("csrftoken")
+                    },
+                    body: JSON.stringify({
+                        food_items: foodItems,
+                        meal_type: mealType,
+                        water_intake: waterIntake
+                    })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    Swal.fire({
+                        icon: "success",
+                        title: "Meal Logged Successfully! 🍽️",
+                        text: "Your meal has been recorded.",
+                        timer: 2000,
+                        showConfirmButton: false
+                    });
+
+                    if (data && data.alternatives && Object.keys(data.alternatives).length > 0) {
+                        localStorage.setItem("altSuggestions", JSON.stringify(data.alternatives));
+                    } else {
+                        localStorage.removeItem("altSuggestions");
+                    }
+
+                    setTimeout(() => {
+                        window.location.reload();
+                    }, 1500);
+                } else {
+                    Swal.fire({
+                        icon: "error",
+                        title: "Failed to Log Meal",
+                        text: data.error || "Something went wrong. Please try again.",
+                        confirmButtonColor: "#d33"
+                    });
+                }
+            } catch (error) {
+                console.log(error);
+                Swal.fire({
+                    icon: "error",
+                    title: "Error",
+                    text: "Network or server issue. Please try again.",
+                    confirmButtonColor: "#d33"
+                });
+            }
+        }
+
+        document.addEventListener("DOMContentLoaded", () => {
+            const stored = localStorage.getItem("altSuggestions");
+            if (stored) {
+                const alternatives = JSON.parse(stored);
+                let message = "<ul>";
+                for (const [food, alts] of Object.entries(alternatives)) {
+                    message += `<li><b>${food}</b> → <span>${alts.join(", ")}</span></li>`;
+                }
+                message += "</ul>";
+                document.getElementById("alt-suggestions").innerHTML = message;
+            } else {
+                document.getElementById("alt-suggestionsBox").style.display = "none";
+            }
+        });
+
+        document.addEventListener("DOMContentLoaded", async function () {
+            const foodSelect = document.getElementById("foodSelect");
+            const foodClassify = document.getElementById("foodClassify");
+            const recommendBtn = document.getElementById("recommendBtn");
+            const classifyBtn = document.getElementById("classifyBtn");
+            const recommendationsDiv = document.getElementById("recommendations");
+            const classificationDiv = document.getElementById("classification");
+
+            recommendBtn.addEventListener("click", async () => {
+                const food = foodSelect.value;
+                recommendationsDiv.innerHTML = "";
+
+                if (!food) {
+                    recommendationsDiv.innerHTML = `<p class="warning">⚠️ Please select a food item first.</p>`;
+                    return;
+                }
+
+                recommendationsDiv.innerHTML = `<p class="loading">⏳ Fetching smart alternatives...</p>`;
+
+                try {
+                    const response = await fetch(`/api/recommend/${encodeURIComponent(food)}/`);
+                    const data = await response.json();
+
+                    if (response.ok && data.recommendations?.length) {
+                        recommendationsDiv.innerHTML = "<h3>🥗 Recommended Alternative Foods:</h3>";
+                        data.recommendations.forEach(item => {
+                            recommendationsDiv.innerHTML += `<p>✅ ${item[0]} (similarity: <span class="highlight">${item[1]}</span>)</p>`;
+                        });
+                    } else {
+                        recommendationsDiv.innerHTML = `<p>😕 No suitable alternatives found for <strong>${food}</strong>.</p>`;
+                    }
+                } catch (error) {
+                    recommendationsDiv.innerHTML = `<p class="error">🚨 Something went wrong while fetching alternatives.</p>`;
+                }
+            });
+
+            classifyBtn.addEventListener("click", async () => {
+                const food = foodClassify.value;
+                classificationDiv.innerHTML = "";
+
+                if (!food) {
+                    classificationDiv.innerHTML = `<p class="warning">⚠️ Please select a food item first.</p>`;
+                    return;
+                }
+
+                classificationDiv.innerHTML = `<p class="loading">🔍 Analyzing food health classification...</p>`;
+
+                try {
+                    const response = await fetch(`/api/classify/${encodeURIComponent(food)}/`);
+                    const data = await response.json();
+
+                    if (response.ok && data.result) {
+                        classificationDiv.innerHTML = `
+                    <h3>🎯 Classification Result:</h3>
+                    <p><strong>${food}</strong> is classified as: 
+                    <span class="highlight">${data.result}</span></p>
+                    <p>Classification Accuracy: 
+                    <span class="highlight">${data.accuracy}</span></p>`;
+                    } else {
+                        classificationDiv.innerHTML = `<p>😕 Could not classify <strong>${food}</strong>.</p>`;
+                    }
+                } catch (error) {
+                    classificationDiv.innerHTML = `<p class="error">🚨 Something went wrong while classifying the food.</p>`;
+                }
+            });
+        });
+
+    </script>
+
+</body>
+
+</html>

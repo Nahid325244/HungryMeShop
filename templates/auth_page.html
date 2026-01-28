@@ -1,0 +1,698 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Smart Diet And Nutrition Tracker</title>
+    <link rel="icon" href="{% static 'images/nutrify-app-logo-no-text.png' %}" type="image/x-icon" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css"
+        integrity="sha512-..." crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <link rel="stylesheet" href="{% static 'includes/style.css' %}">
+    <script src="{% static 'includes/script.js' %}"></script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            font-family: "Poppins", sans-serif;
+        }
+
+        body {
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+            background: url("{% static 'images/regi_bg_image.avif' %}") no-repeat center center/cover;
+        }
+
+        body::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.6);
+            z-index: 0;
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            background: rgba(255, 255, 255, 0.92);
+            border-radius: 20px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.25);
+            padding: 40px;
+            width: 450px;
+            text-align: center;
+            backdrop-filter: blur(10px);
+        }
+
+        h1 {
+            color: #222;
+            margin-bottom: 20px;
+            font-size: 23px;
+            font-weight: 700;
+        }
+
+        h2 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .form {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .form.active {
+            display: block;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            font-size: 15px;
+            background-color: #fff;
+        }
+
+        #login-form input:focus,
+        #register-form select:focus,
+        #register-form input:focus {
+            border: 2px solid #34d399;
+            outline: none;
+            box-shadow: 0 0 8px rgba(52, 211, 153, 0.6);
+            transition: all 0.2s ease-in-out;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 10px;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            background: linear-gradient(45deg, rgb(82, 238, 255), rgb(255, 156, 106), rgb(255, 50, 84));
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            background: linear-gradient(45deg, rgb(0, 255, 238), rgb(255, 156, 106), rgb(255, 25, 151));
+        }
+
+        .toggle-text {
+            margin-top: 15px;
+            font-size: 14px;
+        }
+
+        .toggle-text a {
+            color: #4CAF50;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .toggle-text a:hover {
+            text-decoration: underline;
+        }
+
+        .login-options {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 10px 0;
+            font-size: 14px;
+        }
+
+        .login-options a {
+            color: #007bff;
+            text-decoration: none;
+        }
+
+        .login-options a:hover {
+            text-decoration: underline;
+        }
+
+        .remember-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            white-space: nowrap;
+            cursor: pointer;
+            font-size: 0.95rem;
+            color: #333;
+        }
+
+        .remember-label input {
+            margin: 0;
+            cursor: pointer;
+        }
+
+        .modal {
+            position: fixed;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(6px);
+            background-color: rgba(0, 0, 0, 0.4);
+            z-index: 999;
+            transition: opacity 0.3s ease;
+        }
+
+        .modal.hidden {
+            display: none;
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, #ffffff, #f4f9f8);
+            padding: 35px 30px;
+            border-radius: 18px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+            animation: slideUp 0.4s ease-out;
+        }
+
+        .modal-content h3 {
+            color: #1f7a69;
+            font-size: 2.0rem;
+            margin-bottom: 8px;
+        }
+
+        .modal-subtext {
+            color: #666;
+            font-size: 1.1rem;
+            margin-bottom: 40px;
+        }
+
+        .modal-inputs input {
+            width: 90%;
+            margin: 8px 0;
+            padding: 12px;
+            border: 1px solid #d1d1d1;
+            border-radius: 10px;
+            background-color: #f8f9fa;
+            font-size: 0.95rem;
+            transition: 0.3s;
+        }
+
+        .modal-inputs input:focus {
+            border-color: #1f7a69;
+            box-shadow: 0 0 5px rgba(31, 122, 105, 0.3);
+            background-color: #fff;
+            outline: none;
+        }
+
+        .modal-buttons {
+            width: 90%;
+            margin: 18px auto;
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .btn-primary {
+            flex: 1;
+            background: #007a63;
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: background 0.3s ease, transform 0.2s ease;
+        }
+
+        .btn-primary:hover {
+            background: #166253;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            flex: 1;
+            background: #e0e0e0;
+            color: #333;
+            border: none;
+            padding: 12px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: background 0.3s ease, transform 0.2s ease;
+        }
+
+        .btn-secondary:hover {
+            background: #d3d3d3;
+            transform: translateY(-2px);
+        }
+
+        .message {
+            margin-top: 10px;
+            font-size: 18px;
+            text-align: center;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .message.success {
+            color: #1f7a69;
+        }
+
+        .message.error {
+            color: #d63031;
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(40px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                width: 350px;
+                padding: 30px;
+            }
+
+            .modal-content {
+                padding: 25px 20px;
+            }
+
+            .modal-content h3 {
+                font-size: 1.6rem;
+            }
+
+            .modal-subtext {
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="toast-message" class="toast hidden"></div>
+
+    <div class="container">
+        <h1>Smart Diet And Nutrition Tracker</h1>
+
+        <div id="form-container">
+
+            <div id="login-form" class="form active">
+                <h2>🔐 Login</h2>
+                <input type="text" id="login-username" placeholder="Username" required />
+                <input type="password" id="login-password" placeholder="Password" required />
+
+                <div class="login-options">
+                    <label class="remember-label">
+                        <input type="checkbox" id="remember-me" />
+                        <span>Remember me</span>
+                    </label>
+                    <a href="#" onclick="showForgotPasswordForm()">Forgot password?</a>
+                </div>
+
+                <button onclick="loginUser()">Login</button>
+                <p class="toggle-text">
+                    Don't have an account?
+                    <a href="#" onclick="switchMode('register')">Register</a>
+                </p>
+            </div>
+
+            <div id="forgot-password-modal" class="modal hidden">
+                <div class="modal-content">
+                    <h3>🔑 Reset Your Password</h3>
+                    <p class="modal-subtext">Enter your username and set a new password.</p>
+
+                    <div class="modal-inputs">
+                        <input type="text" id="reset-username" placeholder="👤 Username" required />
+                        <input type="password" id="new-password" placeholder="🔒 New Password" required />
+                        <input type="password" id="confirm-password" placeholder="🔁 Confirm Password" required />
+                    </div>
+
+                    <div class="modal-buttons">
+                        <button class="btn-primary" onclick="resetPassword()">Change Password</button>
+                        <button class="btn-secondary" onclick="closeForgotPasswordForm()">Cancel</button>
+                    </div>
+                    <p id="reset-message" class="message"></p>
+                </div>
+            </div>
+
+            <div id="register-form" class="form">
+                <h2>📝 Register</h2>
+                <div class="form-row">
+                    <input type="text" id="reg-username" placeholder="Username" required />
+                </div>
+                <div class="form-row">
+                    <input type="email" id="reg-email" placeholder="Email" required />
+                </div>
+                <div class="form-row">
+                    <input type="password" id="reg-password1" placeholder="Password" required />
+                    <input type="password" id="reg-password2" placeholder="Confirm Password" required />
+                </div>
+                <div class="form-row">
+                    <select id="reg-gender">
+                        <option value="" disabled selected>Select Gender</option>
+                        <option value="Male">Male</option>
+                        <option value="Female">Female</option>
+                    </select>
+
+                    <select id="reg-goal">
+                        <option value="" disabled selected>Select Goal</option>
+                        <option value="weight_loss">Weight Loss</option>
+                        <option value="muscle_gain">Muscle Gain</option>
+                        <option value="maintain">Maintain</option>
+                    </select>
+                </div>
+                <div class="form-row">
+                    <input type="number" id="reg-age" placeholder="Age" min="5" max="100" />
+                    <input type="number" id="reg-height" placeholder="Height (cm)" min="50" max="250" />
+                    <input type="number" id="reg-weight" placeholder="Weight (kg)" min="20" max="250" />
+                </div>
+                <button onclick="registerUser()">Register</button>
+                <p class="toggle-text">
+                    Already have an account?
+                    <a href="#" onclick="switchMode('login')">Login</a>
+                </p>
+            </div>
+
+        </div>
+
+        <div id="message"></div>
+    </div>
+
+    <script>
+
+        document.addEventListener("DOMContentLoaded", () => {
+            const savedCreds = localStorage.getItem("rememberedUser");
+            if (savedCreds) {
+                const { username, password } = JSON.parse(savedCreds);
+                document.getElementById("login-username").value = username;
+                document.getElementById("login-password").value = password;
+                document.getElementById("remember-me").checked = true;
+            }
+        });
+
+        document.addEventListener("DOMContentLoaded", () => {
+            const inputs = document.querySelectorAll("#login-form input");
+            const button = document.querySelector("#login-form button");
+
+            inputs.forEach((input, index) => {
+                input.addEventListener("keydown", (e) => {
+                    if (e.key === "Enter") {
+                        e.preventDefault();
+
+                        const nextInput = inputs[index + 1];
+                        if (nextInput) {
+                            if (nextInput.id === "remember-me") {
+                                button.click();
+                            } else {
+                                nextInput.focus();
+                            }
+                        } else {
+                            button.click();
+                        }
+                    }
+                });
+            });
+        });
+
+        document.addEventListener("DOMContentLoaded", () => {
+            const restrictedFields = ["#login-username", "#login-password", "#reset-username", "#new-password", "#confirm-password", "#reg-username", "#reg-password1", "#reg-password2"];
+
+            restrictedFields.forEach(selector => {
+                const field = document.querySelector(selector);
+                if (field) {
+                    field.addEventListener("paste", e => {
+                        e.preventDefault();
+                        showInputWarning("🚫 Pasting is disabled for security reasons.");
+                    });
+
+                    field.addEventListener("copy", e => {
+                        e.preventDefault();
+                        showInputWarning("🚫 Copying is disabled for security reasons.");
+                    });
+
+                    field.addEventListener("cut", e => {
+                        e.preventDefault();
+                        showInputWarning("🚫 Cutting is disabled for security reasons.");
+                    });
+                }
+            });
+        });
+
+        function showInputWarning(message) {
+            let warning = document.getElementById("input-warning");
+            if (!warning) {
+                warning = document.createElement("div");
+                warning.id = "input-warning";
+                warning.style.position = "fixed";
+                warning.style.top = "20px";
+                warning.style.left = "50%";
+                warning.style.transform = "translateX(-50%)";
+                warning.style.background = "#ffffff";
+                warning.style.color = "#ff0000";
+                warning.style.padding = "10px 16px";
+                warning.style.borderRadius = "6px";
+                warning.style.boxShadow = "0 2px 6px rgba(0,0,0,0.1)";
+                warning.style.fontWeight = "500";
+                warning.style.zIndex = "9999";
+                document.body.appendChild(warning);
+            }
+
+            warning.textContent = message;
+            warning.style.display = "block";
+            setTimeout(() => (warning.style.display = "none"), 3000);
+        }
+
+        function switchMode(mode) {
+            const loginForm = document.getElementById("login-form");
+            const registerForm = document.getElementById("register-form");
+            loginForm.classList.toggle("active", mode === "login");
+            registerForm.classList.toggle("active", mode === "register");
+            clearMessage();
+        }
+
+        function showMessage(text, type = "success") {
+            const msg = document.getElementById("message");
+            msg.textContent = text;
+            msg.style.color = type === "success" ? "green" : "red";
+        }
+
+        function clearMessage() {
+            document.getElementById("message").textContent = "";
+        }
+
+        async function loginUser() {
+            const username = document.getElementById("login-username").value.trim();
+            const password = document.getElementById("login-password").value.trim();
+
+            if (!username || !password) {
+                showMessage("⚠️ Please enter username and password.", "error");
+                return;
+            }
+
+            try {
+                const userResponse = await fetch(`login/`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ username, password }),
+                });
+
+                if (userResponse.status === 200) {
+                    const user = await userResponse.json();
+
+                    if (document.getElementById("remember-me").checked) {
+                        localStorage.setItem("rememberedUser", JSON.stringify({ username, password }));
+                    } else {
+                        localStorage.removeItem("rememberedUser");
+                    }
+                    sessionStorage.setItem("toastMessage", "🔄 Logged in successfully!");
+                    sessionStorage.setItem("toastType", "success");
+                    window.location.href = "/dashboard/";
+                } else {
+                    showMessage("❌ Invalid username or password!", "error");
+                }
+            } catch (err) {
+                showMessage("⚠️ Error connecting to backend.", "error");
+            }
+        }
+
+        async function registerUser() {
+            const username = document.getElementById("reg-username").value.trim();
+            const email = document.getElementById("reg-email").value.trim();
+            const password1 = document.getElementById("reg-password1").value;
+            const password2 = document.getElementById("reg-password2").value;
+            const gender = document.getElementById("reg-gender").value;
+            const goal = document.getElementById("reg-goal").value;
+            const age = document.getElementById("reg-age").value;
+            const height = document.getElementById("reg-height").value;
+            const weight = document.getElementById("reg-weight").value;
+
+            if (!username || !email || !password1 || !password2 || !gender || !goal || !age || !height || !weight) {
+                showMessage("⚠️ Please Fill Up All Input Files.", "error");
+                return;
+            }
+
+            const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (email && !emailPattern.test(email)) {
+                showMessage("⚠️ Invalid email format.", "error");
+                return;
+            }
+
+            if (password1 && password2 && password1 !== password2) {
+                showMessage("⚠️ Passwords do not match.", "error");
+                return;
+            }
+
+            if (age < 1 || age > 120) {
+                showMessage("⚠️ Enter a valid age.", "error");
+                return;
+            }
+
+            if (height && (height < 30 || height > 210)) {
+                showMessage("⚠️ Enter a valid height.", "error");
+                return;
+            }
+
+            if (weight && (weight < 1 || weight > 130)) {
+                showMessage("⚠️ Enter a valid weight.", "error");
+                return;
+            }
+
+            const userData = {
+                username,
+                email,
+                password: password1,
+                gender,
+                goal,
+                age,
+                height,
+                weight,
+            };
+
+            try {
+                const response = await fetch(`register/`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(userData),
+                });
+
+                const result = await response.json();
+
+                if (response.status === 201 || result.success) {
+                    showMessage("✅ Registration successful! You can now log in.");
+                    switchMode("login");
+                } else {
+                    showMessage(result.message || "Registration failed.", "error");
+                }
+            } catch (err) {
+                showMessage("⚠️ Error connecting to backend.", "error");
+            }
+        }
+
+        function showForgotPasswordForm() {
+            document.getElementById("forgot-password-modal").classList.remove("hidden");
+        }
+
+        function closeForgotPasswordForm() {
+            document.getElementById("reset-username").value = "";
+            document.getElementById("new-password").value = "";
+            document.getElementById("confirm-password").value = "";
+
+            const messageDiv = document.getElementById("reset-message");
+            messageDiv.textContent = "";
+            messageDiv.className = "message";
+
+            document.getElementById("forgot-password-modal").classList.add("hidden");
+        }
+
+        async function resetPassword() {
+            const username = document.getElementById("reset-username").value.trim();
+            const newPassword = document.getElementById("new-password").value.trim();
+            const confirmPassword = document.getElementById("confirm-password").value.trim();
+            const messageDiv = document.getElementById("reset-message");
+
+            messageDiv.textContent = "";
+            messageDiv.className = "message";
+
+            if (!username || !newPassword || !confirmPassword) {
+                messageDiv.textContent = "⚠️ Please fill up all fields.";
+                messageDiv.classList.add("error");
+                return;
+            }
+
+            if (newPassword !== confirmPassword) {
+                messageDiv.textContent = "❌ Passwords do not match!";
+                messageDiv.classList.add("error");
+                return;
+            }
+
+            try {
+                const response = await fetch("/reset-password/", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ username, new_password: newPassword }),
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    messageDiv.textContent = "✅ Password reset successful! You can log in now.";
+                    messageDiv.classList.add("success");
+
+                    setTimeout(() => {
+                        closeForgotPasswordForm();
+                    }, 1500);
+                } else {
+                    messageDiv.textContent = `${data.error || "❌ Failed to reset password."}`;
+                    messageDiv.classList.add("error");
+                }
+            } catch (err) {
+                messageDiv.textContent = "⚠️ Something went wrong. Please try again.";
+                messageDiv.classList.add("error");
+            }
+        }
+
+    </script>
+
+</body>
+
+</html>

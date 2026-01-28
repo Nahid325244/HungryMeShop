@@ -1,0 +1,576 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Set Your Health Goals</title>
+    <link rel="icon" href="{% static 'images/nutrify-app-logo-no-text.png' %}" type="image/x-icon" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css"
+        integrity="sha512-..." crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <link rel="stylesheet" href="{% static 'includes/style.css' %}">
+    <script src="{% static 'includes/script.js' %}"></script>
+
+    <style>
+        .goal-container {
+            width: 100%;
+            max-width: 1500px;
+            padding: 0px 50px;
+            margin: 120px auto;
+            display: flex;
+            gap: 50px;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            justify-content: space-evenly;
+        }
+
+        .goal-card {
+            width: 35%;
+            max-width: 600px;
+            padding: 30px;
+            flex-grow: 1;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 20px;
+            backdrop-filter: blur(12px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            text-align: center;
+            animation: fadeIn 0.8s ease-in-out;
+        }
+
+        h1 {
+            color: #333;
+            font-weight: 600;
+            margin-bottom: 10px;
+            font-size: 2.0rem;
+        }
+
+        .subtitle {
+            color: #555;
+            margin-bottom: 25px;
+            font-size: 1.2rem;
+        }
+
+        .form-group,
+        .form-group-inline {
+            margin-bottom: 18px;
+            text-align: left;
+        }
+
+        label {
+            display: block;
+            color: #222;
+            font-weight: 500;
+            margin-bottom: 6px;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            background-color: #fff;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        input:focus,
+        select:focus {
+            border-color: #7b2ff7;
+            box-shadow: 0 0 0 3px rgba(123, 47, 247, 0.1);
+            outline: none;
+        }
+
+        .form-group-inline {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .form-group-inline div {
+            flex: 1;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #7b2ff7, #f107a3);
+            color: #fff;
+            border: none;
+            border-radius: 12px;
+            padding: 14px;
+            font-size: 1.05rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.15s ease, box-shadow 0.3s ease;
+            width: 100%;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 18px rgba(241, 7, 163, 0.4);
+        }
+
+        .message {
+            margin-top: 15px;
+            font-weight: 500;
+        }
+
+        .message.success {
+            color: #16a34a;
+        }
+
+        .message.error {
+            color: #dc2626;
+        }
+
+        .container {
+            width: 60%;
+            max-width: 900px;
+            flex-grow: 1;
+        }
+
+        h2 {
+            font-size: 1.2rem;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        h3 {
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+        }
+
+        .page-title {
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 32px;
+            font-weight: 700;
+        }
+
+        .section-title {
+            margin-top: 40px;
+            color: #444;
+        }
+
+        .card {
+            background: #ffffff;
+            padding: 20px;
+            border-radius: 14px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+            margin-bottom: 20px;
+        }
+
+        .inner-card {
+            width: 48%;
+            background: linear-gradient(135deg, #d1fae5, #93c5fd);
+
+        }
+
+        .flex-row {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 20px;
+        }
+
+        hr {
+            margin: 20px;
+            border-radius: 5px;
+            border: 3px solid salmon;
+        }
+
+        ul {
+            list-style: none;
+            line-height: 1.8;
+        }
+
+        .success {
+            background: #e7f9ed;
+            padding: 12px;
+            border-radius: 8px;
+            color: #208c3b;
+            font-weight: bold;
+        }
+
+        .warning {
+            background: #fff6e6;
+            padding: 12px;
+            border-radius: 8px;
+            color: #c77d00;
+            font-weight: bold;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 12px;
+            background: #ddd;
+            border-radius: 8px;
+            margin-top: 5px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: #4a90e2;
+            border-radius: 8px;
+        }
+
+        .date-text {
+            color: #009614;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        #failed-msg {
+            color: red;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(25px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .goal-container {
+                width: 100%;
+                padding: 20px;
+                margin: 100px auto 50px auto;
+            }
+
+            h1 {
+                font-size: 1.6rem;
+            }
+
+            .subtitle {
+                font-size: 1.0rem;
+            }
+
+            label {
+                font-size: 0.9rem;
+            }
+
+            input,
+            select {
+                padding: 10px 12px;
+                font-size: 0.9rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .goal-card {
+                width: 100%;
+                padding: 20px;
+            }
+
+            h1,
+            .page-title {
+                font-size: 1.4rem;
+            }
+
+            h2 {
+                font-size: 1.0rem;
+                text-align: center;
+                margin-bottom: 10px;
+            }
+
+            h3 {
+                font-size: 1.0rem;
+                margin-bottom: 15px;
+            }
+
+            .form-group,
+            .form-group-inline {
+                margin-bottom: 15px;
+            }
+
+            .subtitle {
+                color: #555;
+                margin-bottom: 25px;
+                font-size: 0.8rem;
+            }
+
+            label {
+                font-size: 15px;
+                font-weight: 500;
+            }
+
+            .container {
+                width: 100%;
+            }
+
+            .flex-row {
+                flex-direction: column-reverse;
+                gap: 15px;
+            }
+
+            .inner-card {
+                width: 100%;
+            }
+
+            .warning {
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    {% include 'includes/header.html' %}
+
+    <div class="goal-container">
+
+        <div class="goal-card">
+            <h1>🎯 Set Your Health Goals</h1>
+            <p class="subtitle">Customize your nutrition and fitness targets for optimal results</p>
+
+            <form id="goal-form">
+                <div class="form-group">
+                    <label for="daily_calories">Daily Calorie Target (kcal)</label>
+                    <input type="number" id="daily_calories" name="daily_calories" min="1000" max="5000" required>
+                </div>
+
+                <div class="form-group">
+                    <div>
+                        <label for="protein">Protein (gm)</label>
+                        <input type="number" id="protein" name="protein" min="0" max="100" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <div>
+                        <label for="carbs">Carbs (gm)</label>
+                        <input type="number" id="carbs" name="carbs" min="0" max="500" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <div>
+                        <label for="fat">Fat (gm)</label>
+                        <input type="number" id="fat" name="fat" min="0" max="100" required>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-primary">
+                    💾 Save Goal
+                </button>
+                <p id="message" class="message"></p>
+            </form>
+        </div>
+
+        <div class="container">
+
+            <div id="feedback-section" class="card hidden">
+
+                <h1 class="page-title">📊 Goal Tracking Feedback</h1>
+                <h2>Last Date Checked: ( <span id="feedback-date" class="date-text"></span> )</h2>
+
+                <div class="flex-row">
+                    <div class="card inner-card">
+                        <h3>🔄 Total Intake . . . . .</h3>
+                        <ul id="total-intake"></ul>
+                    </div>
+
+                    <div class="card inner-card">
+                        <h3>🎯 Your Goals . . . . .</h3>
+                        <ul id="goal-values"></ul>
+                    </div>
+                </div>
+
+                <div id="feedback-message"></div>
+            </div>
+
+            <hr>
+
+            <p id="failed-msg"></p>
+            <div id="progress-section" class="card hidden">
+                <h1 class="page-title">📈 Today's Progress</h1>
+                <ul id="progress-list"></ul>
+            </div>
+
+        </div>
+    </div>
+
+    {% include 'includes/footer.html' %}
+
+    <script>
+
+        loadGoalFeedback();
+        loadTodayProgress();
+
+        document.addEventListener("DOMContentLoaded", function () {
+            const form = document.getElementById("goal-form");
+
+            form.addEventListener("submit", async (e) => {
+                e.preventDefault();
+
+                const goalData = {
+                    daily_calories: form.daily_calories.value,
+                    daily_protein: form.protein.value,
+                    daily_carbs: form.carbs.value,
+                    daily_fat: form.fat.value,
+                };
+
+                try {
+                    const response = await fetch("/api/set_goal/", {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json",
+                            "X-CSRFToken": getCookie("csrftoken"),
+                        },
+                        body: JSON.stringify(goalData),
+                    });
+
+                    const result = await response.json();
+
+                    if (result.success) {
+                        Swal.fire({
+                            icon: "success",
+                            title: "Goal Saved Successfully!",
+                            text: "Your health goal has been updated 🎯",
+                            showConfirmButton: false,
+                            timer: 1800,
+                            timerProgressBar: true
+                        }).then(() => {
+                            window.location.href = "/dashboard/";
+                        });
+                    } else {
+                        Swal.fire({
+                            icon: "error",
+                            title: "Failed to Save Goal ❌",
+                            text: result.error || "Please check your inputs and try again.",
+                            confirmButtonColor: "#2a9d8f"
+                        });
+                    }
+
+                } catch (err) {
+                    Swal.fire({
+                        icon: "warning",
+                        title: "Connection Error ⚠️",
+                        text: "Unable to connect to the server. Please try again later.",
+                        confirmButtonColor: "#2a9d8f"
+                    });
+                }
+            });
+        });
+
+        async function loadGoalFeedback() {
+            try {
+                const response = await fetch("/simple-goal-feedback/", {
+                    headers: {
+                        "Content-Type": "application/json",
+                        "X-CSRFToken": getCookie("csrftoken"),
+                    },
+                });
+
+                const data = await response.json();
+
+                if (response.status === 200) {
+                    document.getElementById("feedback-section").classList.remove("hidden");
+
+                    document.getElementById("feedback-date").textContent = data.date;
+
+                    const units = {
+                        calories: "kcal",
+                        protein: "g",
+                        carbs: "g",
+                        fat: "g"
+                    };
+
+                    const total = document.getElementById("total-intake");
+                    total.innerHTML = "";
+                    Object.entries(data.total).forEach(([k, v]) => {
+                        const unit = units[k] || "";
+                        total.innerHTML += `<li><strong>${capitalize(k)}:</strong> ${v} ${unit}</li>`;
+                    });
+
+                    const goals = document.getElementById("goal-values");
+                    goals.innerHTML = "";
+                    Object.entries(data.goal).forEach(([k, v]) => {
+                        const keyName = k.replace("daily_", "");
+                        const unit = units[keyName] || "";
+                        goals.innerHTML += `<li><strong>${capitalize(keyName)}:</strong> ${v} ${unit}</li>`;
+                    });
+
+                    const fb = document.getElementById("feedback-message");
+                    if (data.feedback.toLowerCase().includes("on track")) {
+                        fb.innerHTML = `<div class="success">💪 ${data.feedback}</div>`;
+                    } else {
+                        fb.innerHTML = `<div class="warning">⚠️ ${data.feedback}</div>`;
+                    }
+                }
+
+            } catch (error) {
+                console.error("Error fetching feedback:", error);
+            }
+        }
+
+        function capitalize(text) {
+            return text.charAt(0).toUpperCase() + text.slice(1);
+        }
+
+        async function loadTodayProgress() {
+            try {
+                const response = await fetch("/goal-status/", {
+                    headers: {
+                        "Content-Type": "application/json",
+                        "X-CSRFToken": getCookie("csrftoken"),
+                    },
+                });
+
+                const data = await response.json();
+
+                if (response.status === 200) {
+                    const list = document.getElementById("progress-list");
+                    document.getElementById("progress-section").classList.remove("hidden");
+
+                    ["calories", "protein", "carbs", "fat"].forEach(key => {
+                        let goal = data.goal[`daily_${key}`];
+                        let intake = data.intake[key];
+                        let diff = data.status[key];
+
+                        let statusHTML =
+                            diff < 0
+                                ? `<div class="warning">⚠️ Need more ${key}: ${Math.abs(diff)} remaining.</div>`
+                                : `<div class="success">✅ ${key} on track! (+${diff})</div>`;
+
+                        let percentage = Math.min(intake / goal, 1.0) * 100;
+
+                        list.innerHTML += `
+                    <li>
+                        <strong>${key.toUpperCase()}</strong><br>
+                        ${statusHTML}
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: ${percentage}%"></div>
+                        </div>
+                    </li>
+                    <br>
+                `;
+                    });
+                }
+                else {
+                    document.getElementById("failed-msg").textContent = data.message;
+                }
+
+            } catch (err) {
+                console.error("Error fetching progress:", err);
+            }
+        }
+
+    </script>
+
+</body>
+
+</html>

@@ -1,0 +1,579 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Diet Dashboard</title>
+  <link rel="icon" href="{% static 'images/nutrify-app-logo-no-text.png' %}" type="image/x-icon" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css"
+    integrity="sha512-..." crossorigin="anonymous" referrerpolicy="no-referrer" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+  <link rel="stylesheet" href="{% static 'includes/style.css' %}" />
+  <script src="{% static 'includes/script.js' %}"></script>
+
+  <style>
+    .dashboard {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    .main {
+      flex: 1;
+      padding: 30px;
+    }
+
+    #main-content {
+      padding: 100px;
+      transition: margin-left 0.3s;
+    }
+
+    #main-content.active {
+      margin-left: 250px;
+    }
+
+    h1 {
+      margin-top: 20px;
+      font-size: 2rem;
+      font-weight: 600;
+    }
+
+    .cards {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 30px;
+      padding: 25px 0px;
+    }
+
+    .card {
+      width: 20%;
+      min-width: 210px;
+      height: 150px;
+      padding: 25px 15px;
+      border-radius: 15px;
+      display: flex;
+      flex-grow: 1;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      background: linear-gradient(145deg, #3b82f6, #10b981);
+    }
+
+    .card:hover {
+      transform: translateY(-5px) scale(1.02);
+      box-shadow: 0 12px 25px rgba(0, 0, 0, 0.3);
+    }
+
+    .card h3 {
+      font-size: 1.3rem;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+
+    .card p {
+      font-size: 2.5rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      margin: 0;
+    }
+
+    .card:nth-child(1) {
+      background: linear-gradient(145deg, #f97316, #fbbf24);
+    }
+
+    .card:nth-child(2) {
+      background: linear-gradient(145deg, #3b82f6, #7cb7ff);
+    }
+
+    .card:nth-child(3) {
+      background: linear-gradient(145deg, #10b981, #4ae6ad);
+    }
+
+    .card:nth-child(4) {
+      background: linear-gradient(145deg, #06b6d4, #4de7ff);
+    }
+
+    .section {
+      background: #fff;
+      padding: 25px 20px;
+      margin: 50px 0px;
+      border-radius: 15px;
+      border-top: 5px solid #f916e2;
+      box-shadow: 0 8px 25px rgba(255, 98, 98, 0.1);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .section:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.15);
+    }
+
+    .section h2 {
+      text-align: center;
+      color: #2a9d8f;
+      font-weight: 700;
+      margin-bottom: 25px;
+      font-size: 1.9rem;
+    }
+
+    #waterChart {
+      width: 100% !important;
+      height: 300px !important;
+    }
+
+    .warning-section {
+      margin: 40px auto;
+      padding: 20px;
+      background: #f9fafb;
+      border-radius: 16px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+    }
+
+    .warning-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 20px;
+    }
+
+    .warning-card {
+      background: #fff;
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+      transition: all 0.3s ease;
+      position: relative;
+      border-top: 4px solid #2a9d8f;
+    }
+
+    .warning-card h3 {
+      color: #10544c;
+      font-size: 1.5rem;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .warning-card p {
+      color: #555;
+      font-size: 1rem;
+      line-height: 1.5;
+      margin: 0;
+    }
+
+    .warning-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.15);
+    }
+
+    #calorie-warning {
+      border-top-color: #e76f51;
+    }
+
+    #water-warning {
+      border-top-color: #00b4d8;
+    }
+
+    #nutrient-warnings {
+      border-top-color: #ffb703;
+    }
+
+    #suggestions {
+      border-top-color: #06d6a0;
+    }
+
+    @media (max-width: 768px) {
+      #main-content {
+        padding: 80px 50px 0px 50px;
+      }
+
+      .card {
+        height: 130px;
+      }
+
+      .cards h1 {
+        font-size: 1.5rem;
+      }
+
+      .card p {
+        font-size: 2rem;
+        font-weight: 700;
+        letter-spacing: 0.5px;
+        margin: 0;
+      }
+
+      .card h3 {
+        font-size: 1.1rem;
+        font-weight: 600;
+        margin-bottom: 10px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      #main-content {
+        margin-top: 60px;
+        padding: 10px;
+      }
+
+      h1 {
+        margin: 20px 0px;
+        font-size: 1.5rem;
+      }
+
+      .cards {
+        grid-template-columns: 1fr;
+        padding: 0;
+      }
+
+      .card {
+        width: 100%;
+        height: 110px;
+        padding: 25px 15px;
+      }
+
+      .card:hover {
+        transform: none;
+        box-shadow: none;
+      }
+
+      .card h3 {
+        font-size: 1.1rem;
+        font-weight: 600;
+      }
+
+      .card p {
+        font-size: 2.1rem;
+        margin-bottom: 10px;
+      }
+
+      .section {
+        padding: 25px 20px;
+        margin: 30px 0px;
+      }
+
+      .section h2 {
+        font-size: 1.4rem;
+      }
+
+      #waterChart {
+        height: 200px !important;
+      }
+
+      .warning-card h3 {
+        font-size: 1.1rem;
+      }
+
+      .warning-card p {
+        font-size: 0.9rem;
+      }
+
+      #anomaly-content {
+        font-size: 0.8rem;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  {% include 'includes/header.html' %}
+  <div id="toast-message" class="toast hidden"></div>
+
+  <div class="dashboard">
+
+    <main class="main" id="main-content">
+
+      <section class="cards-section" id="dashboard">
+
+        <h1>🗓️ Today's Intake</h1>
+
+        <div class="cards">
+          <div class="card">
+            <p id="total-cal">0 kcal</p>
+            <h3>🏋🏻 Calories</h3>
+          </div>
+          <div class="card">
+            <p id="total-carbs">0 g</p>
+            <h3>🍚 Carbohydrate</h3>
+          </div>
+          <div class="card">
+            <p id="total-protein">0 g</p>
+            <h3>🍗 Protein</h3>
+          </div>
+          <div class="card">
+            <p id="total-fat">0 g</p>
+            <h3>🧀 Fat</h3>
+          </div>
+        </div>
+
+        <div class="section">
+          <h2>💧 Water Intake by Meal (ml)</h2>
+          <canvas id="waterChart"></canvas>
+        </div>
+
+        <div class="section warning-section">
+          <h2>⚠️ Daily Nutrition Warnings & Advice</h2>
+
+          <div class="warning-grid">
+            <div class="warning-card" id="calorie-warning">
+              <h3>🔥 Calorie Status</h3>
+              <p>No data yet.</p>
+            </div>
+
+            <div class="warning-card" id="water-warning">
+              <h3>💧 Water Intake</h3>
+              <p>No data yet.</p>
+            </div>
+
+            <div class="warning-card" id="nutrient-warnings">
+              <h3>⚖️ Nutrient Balance</h3>
+              <p>No data yet.</p>
+            </div>
+
+            <div class="warning-card" id="suggestions">
+              <h3>💡 Smart Suggestions</h3>
+              <p>No suggestions yet.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="section anomaly">
+          <h2>🚨 Anomalous Meals</h2>
+          <div id="anomaly-content"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  {% include 'includes/footer.html' %}
+
+  <script>
+
+    async function updateDailyIntake() {
+      try {
+        const response = await fetch("/api/daily-intake/", {
+          headers: {
+            "Content-Type": "application/json",
+            "X-CSRFToken": getCookie("csrftoken"),
+          },
+        });
+        const data = await response.json();
+
+        document.getElementById(
+          "total-cal"
+        ).innerText = `${data.calories} kcal`;
+        document.getElementById("total-carbs").innerText = `${data.carbs} g`;
+        document.getElementById(
+          "total-protein"
+        ).innerText = `${data.protein} g`;
+        document.getElementById("total-fat").innerText = `${data.fat} g`;
+      } catch (error) {
+        console.error("Error fetching daily intake:", error);
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      updateDailyIntake();
+    });
+
+    async function fetchWaterIntake() {
+      const response = await fetch("/api/water-intake/", {
+        headers: {
+          "Content-Type": "application/json",
+          "X-CSRFToken": getCookie("csrftoken"),
+        },
+      });
+      const data = await response.json();
+
+      const mealTypes = ["Breakfast", "Lunch", "Dinner", "Snack"];
+      const waterData = mealTypes.map((meal) => {
+        const entry = data.find((d) => d.meal_type === meal);
+        return entry ? entry.water_intake : 0;
+      });
+
+      renderWaterChart(mealTypes, waterData);
+    }
+
+    function renderWaterChart(labels, data) {
+      const ctx = document.getElementById("waterChart").getContext("2d");
+      new Chart(ctx, {
+        type: "bar",
+        data: {
+          labels: labels,
+          datasets: [
+            {
+              label: "Water Intake (ml)",
+              data: data,
+              backgroundColor: [
+                "rgba(14,165,233,0.8)",
+                "rgba(14,165,233,0.7)",
+                "rgba(14,165,233,0.6)",
+                "rgba(14,165,233,0.5)",
+              ],
+              borderColor: "rgba(14,165,233,1)",
+              borderWidth: 1,
+              borderRadius: 10,
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          plugins: {
+            legend: { display: false },
+            tooltip: { enabled: true },
+          },
+          scales: {
+            y: { beginAtZero: true },
+          },
+        },
+      });
+    }
+
+    fetchWaterIntake();
+
+    async function fetchNutritionWarnings() {
+      try {
+        const response = await fetch("/nutrition-warnings/");
+        const data = await response.json();
+
+        if (response.status === 200) {
+          document.getElementById("calorie-warning").innerHTML =
+            `<h3>🔥 Calorie Status</h3>` +
+            (data.calorie_warning
+              ? `<p>${data.calorie_warning}</p>`
+              : `<p>✅ <strong>You are within your daily calorie goal.</strong></p>`);
+
+          document.getElementById("water-warning").innerHTML =
+            `<h3>💧 Water Intake</h3>` +
+            (data.water_warning
+              ? `<p>${data.water_warning}</p>`
+              : `<p>💧 Your water intake is on track!</p>`);
+
+          const nutrientDiv = document.getElementById("nutrient-warnings");
+          const suggestionDiv = document.getElementById("suggestions");
+
+          if (
+            data.nutrient_warnings &&
+            Object.keys(data.nutrient_warnings).length > 0
+          ) {
+            nutrientDiv.innerHTML = "<h3>🍎 Nutrients Exceeded</h3>";
+            for (const [nutrient, value] of Object.entries(
+              data.nutrient_warnings
+            )) {
+              nutrientDiv.innerHTML += `<p>⚠️ <strong>${nutrient}</strong>: exceeded by ${value}</p>`;
+            }
+          } else {
+            nutrientDiv.innerHTML = `<h3>🍎 Nutrients Exceeded</h3>
+                        <p>✅ Great job! You’re within your daily nutrient goals.</p>`;
+          }
+
+          if (data.suggestions && data.suggestions.length > 0) {
+            suggestionDiv.innerHTML = "<h3>💡 Smart Suggestions</h3>";
+            data.suggestions.forEach((tip) => {
+              suggestionDiv.innerHTML += `<p>${tip}</p>`;
+            });
+          } else {
+            suggestionDiv.innerHTML = `<h3>💡 Smart Suggestions</h3>
+                        <p>😊 Keep it up! No special adjustments needed for today.</p>`;
+          }
+        } else {
+          console.warn(data.message || "No warnings for today.");
+        }
+      } catch (err) {
+        console.error("Error fetching nutrition warnings:", err);
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", fetchNutritionWarnings);
+
+    async function loadAnomalousMeals() {
+      try {
+        const response = await fetch("/anomalies/", {
+          method: "GET",
+          headers: {
+            "Content-Type": "application/json",
+            "X-CSRFToken": getCookie("csrftoken"),
+          },
+        });
+
+        const data = await response.json();
+
+        const container = document.getElementById("anomaly-content");
+        container.innerHTML = "";
+
+        if (response.status === 200) {
+          if (data.length === 0) {
+            container.innerHTML = `<p style="color:green;">✅ No anomalies found. Your meals look balanced.</p>`;
+          } else {
+            const table = document.createElement("table");
+            table.style.width = "100%";
+            table.style.borderCollapse = "collapse";
+
+            const header = table.insertRow();
+            ["Food Item", "Calories", "Protein", "Carbs", "Fat"].forEach(
+              (text) => {
+                const th = document.createElement("th");
+                th.textContent = text;
+                th.style.border = "1px solid #ddd";
+                th.style.padding = "8px";
+                th.style.backgroundColor = "#f2f2f2";
+                header.appendChild(th);
+              }
+            );
+
+            data.forEach((item) => {
+              const row = table.insertRow();
+
+              const nameCell = row.insertCell();
+              nameCell.textContent = item.food_item || "N/A";
+
+              const calCell = row.insertCell();
+              calCell.textContent = item.calories || 0;
+
+              const proteinCell = row.insertCell();
+              proteinCell.textContent = item.protein || 0;
+
+              const carbsCell = row.insertCell();
+              carbsCell.textContent = item.carbs || 0;
+
+              const fatCell = row.insertCell();
+              fatCell.textContent = item.fat || 0;
+
+              [nameCell, calCell, proteinCell, carbsCell, fatCell].forEach(
+                (cell) => {
+                  cell.style.border = "1px solid #ddd";
+                  cell.style.padding = "8px";
+                }
+              );
+              [nameCell, calCell, fatCell].forEach((cell) => {
+                cell.style.color = "#FF0000";
+              });
+            });
+
+            container.appendChild(table);
+          }
+        } else {
+          container.innerHTML = `<p style="color:red;">❌ ${data.message || response.statusText
+            }</p>`;
+        }
+      } catch (err) {
+        document.getElementById(
+          "anomaly-content"
+        ).innerHTML = `<p style="color:red;">❌ Error: ${err}</p>`;
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", loadAnomalousMeals);
+
+  </script>
+</body>
+
+</html>

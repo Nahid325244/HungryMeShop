@@ -1,0 +1,298 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Shopping Suggestion</title>
+    <link rel="icon" href="{% static 'images/nutrify-app-logo-no-text.png' %}" type="image/x-icon">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/choices.js/public/assets/styles/choices.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/choices.js/public/assets/scripts/choices.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <link rel="stylesheet" href="{% static 'includes/style.css' %}">
+    <script src="{% static 'includes/script.js' %}"></script>
+
+    <style>
+        .main-content {
+            max-width: 1200px;
+            margin: 120px auto;
+            padding: 0px 50px;
+        }
+
+        .section-title {
+            color: #00695c;
+            font-size: 2rem;
+            margin-bottom: 20px;
+            animation: fadeInDown 0.8s ease forwards;
+            text-align: left;
+        }
+
+        .card-section {
+            width: 100%;
+            height: auto;
+            padding: 20px;
+            margin-bottom: 50px;
+            background: rgb(255, 251, 251);
+            border-radius: 10px;
+            border-left: 5px solid rgb(255, 71, 200);
+        }
+
+        .sub-title {
+            color: #00796b;
+            margin-bottom: 30px;
+            font-size: 1.2rem;
+            animation: fadeIn 0.8s ease forwards;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 20px;
+        }
+
+        .item-card {
+            padding: 20px;
+            border-radius: 16px;
+            text-align: center;
+            font-weight: 600;
+            font-size: 1rem;
+            transition: all 0.4s ease;
+            cursor: pointer;
+            opacity: 0;
+            animation: fadeInUp 0.8s forwards;
+        }
+
+        .frequent-item {
+            background: linear-gradient(145deg, #fffde7, #fff8e1);
+            border: 2px solid #fdd835;
+        }
+
+        .frequent-item:hover {
+            background: #fff59d;
+            transform: translateY(-5px) scale(1.02);
+        }
+
+        .new-item {
+            background: linear-gradient(145deg, #e8f5e9, #f1f8e9);
+            border: 2px dashed #66bb6a;
+        }
+
+        .new-item:hover {
+            background: #c8e6c9;
+            transform: translateY(-5px) scale(1.02);
+        }
+
+        .error-msg {
+            color: #d32f2f;
+            font-size: 1.3rem;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        #messageDiv {
+            width: 100%;
+            height: 350px;
+            background: #ffffff;
+            border-radius: 10px;
+            border: 2px solid red;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 50px;
+        }
+
+        .type {
+            color: #d32f2f;
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin-bottom: 20px;
+        }
+
+        @keyframes fadeInUp {
+            0% {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInDown {
+            0% {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            0% {
+                opacity: 0;
+            }
+
+            100% {
+                opacity: 1;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                margin: 80px auto 0px auto;
+                padding: 20px 50px;
+            }
+
+            .section-title {
+                font-size: 1.6rem;
+            }
+
+            .sub-title {
+                font-size: 1.2rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .main-content {
+                padding: 20px;
+            }
+
+            .main-content h1 {
+                font-size: 1.5rem;
+                margin-bottom: 30px;
+            }
+
+            .card-section {
+                padding: 10px;
+                margin-bottom: 50px;
+                border-right: none
+            }
+
+            .grid {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 15px;
+                justify-content: space-evenly;
+                margin-bottom: 10px;
+            }
+
+            .item-card {
+                width: 150px;
+                padding: 15px;
+                font-weight: 600;
+                font-size: 0.9rem;
+            }
+
+            .sub-title {
+                margin: 10px 0 30px 0;
+            }
+
+            .error-msg {
+                font-size: 0.9rem;
+            }
+
+            #messageDiv {
+                height: 150px;
+                padding: 30px;
+                border: 2px solid red;
+            }
+
+            .type {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    {% include 'includes/header.html' %}
+
+    <main class="main-content">
+
+        <h1 class="section-title">🛒 Smart Shopping List</h1>
+
+        <div id="messageDiv">
+            <span class="type">⚠️ Error ⚠️</span>
+            <p id="errors" class="error-msg"></p>
+        </div>
+
+        <section class="card-section">
+            <h3 class="sub-title">🧺 Frequent Items to Restock</h3>
+            <div id="frequent-items" class="grid"></div>
+        </section>
+
+        <section class="card-section">
+            <h3 class="sub-title">🌟 New Nutritious Foods to Try</h3>
+            <div id="new-items" class="grid"></div>
+        </section>
+
+    </main>
+
+    {% include 'includes/footer.html' %}
+
+    <script>
+
+        async function fetchShoppingList() {
+            try {
+                const response = await fetch('/api/shopping-list/', {
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': getCookie('csrftoken')
+                    }
+                });
+
+                if (response.status === 200) {
+                    const data = await response.json();
+
+                    const freqContainer = document.getElementById("frequent-items");
+                    const newContainer = document.getElementById("new-items");
+                    const messageDiv = document.getElementById("messageDiv");
+                    freqContainer.innerHTML = "";
+                    newContainer.innerHTML = "";
+                    messageDiv.style.display = "none";
+
+                    (data.frequent_items_to_buy || []).forEach(item => {
+                        const div = document.createElement("div");
+                        div.className = "item-card frequent-item";
+                        div.innerHTML = `🍽️ ${item}`;
+                        freqContainer.appendChild(div);
+                    });
+
+                    (data.new_items_to_try || []).forEach(item => {
+                        const div = document.createElement("div");
+                        div.className = "item-card new-item";
+                        div.innerHTML = `🥗 ${item}`;
+                        newContainer.appendChild(div);
+                    });
+                } else if (response.status === 404) {
+                    const err = await response.json();
+                    const errors = document.getElementById("errors");
+                    errors.textContent = err.message;
+                    Swal.fire({ icon: 'warning', title: 'No Data', text: err.message });
+                }
+            } catch (error) {
+                document.getElementById("frequent-items").innerHTML =
+                    `<p class="error-msg">⚠️ Could not load shopping list.</p>`;
+                document.getElementById("new-items").innerHTML =
+                    `<p class="error-msg">⚠️ Could not load shopping list.</p>`;
+            }
+        }
+
+        fetchShoppingList();
+
+    </script>
+
+</body>
+
+</html>
