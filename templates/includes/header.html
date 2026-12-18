@@ -64,9 +64,10 @@
             <div class="divider"></div>
             {% endif %}
 
-            <button class="sidebar-btn" onclick="toggleSidebar(); gotocart()">
+            <a href="/my-cart" class="sidebar-btn" onclick="toggleSidebar()">
                 <i class="fa-solid fa-cart-shopping"></i> My Cart
-            </button>
+            </a>
+
             <button class="sidebar-btn" onclick="toggleSidebar(); gotoorderhistory()">
                 <i class="fa-solid fa-scroll"></i> My Orders
             </button>
@@ -98,6 +99,24 @@
                     </li>
                 </ul>
             </div>
+
+            <div class="divider"></div>
+
+            <button class="sidebar-btn" onclick="toggleSidebar(); gotocart()">
+                <i class="fa-solid fa-cart-shopping"></i> My Cart
+            </button>
+            <button class="sidebar-btn" onclick="toggleSidebar(); gotoorderhistory()">
+                <i class="fa-solid fa-scroll"></i> My Orders
+            </button>
+            <button class="sidebar-btn" id="shop-history-btn" onclick="toggleSidebar(); gotoShopOrders()">
+                <i class="fa-solid fa-store"></i> Shop's Orders
+            </button>
+            <button class="sidebar-btn" id="menu-btn" onclick="toggleSidebar(); gotoShopMenu()">
+                <i class="fa-solid fa-utensils"></i> Shop Menu
+            </button>
+            <button class="sidebar-btn" id="rider-btn" onclick="toggleSidebar(); gotoRideDashboard()">
+                <i class="fa-solid fa-bicycle"></i> Available Orders
+            </button>
 
         </div>
 
